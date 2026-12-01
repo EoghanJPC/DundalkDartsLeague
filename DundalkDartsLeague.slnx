@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="DartsLeague.Api/DundalkDartsLeague.Api.csproj" />
+  <Project Path="DartsLeague.Shared/DundalkDartsLeague.Shared.csproj" />
+  <Project Path="DundalkDartsLeague.Tests/DundalkDartsLeague.Tests.csproj" />
+  <Project Path="DundalkDartsLeague.Web/DundalkDartsLeague.Web.csproj" />
+</Solution>
