@@ -1,0 +1,10 @@
+﻿using DundalkDartsLeague.Api.Models;
+using DundalkDartsLeague.Api.Repositories;
+namespace DartsLeague.Api.Repositories;
+
+public interface IFixtureRepository : IRepository<Fixture>
+{
+	Task<List<Fixture>> GetByCompetitionAsync(int competitionId);
+	Task<List<Fixture>> GetUpcomingAsync(int? divisionId);
+}
+
