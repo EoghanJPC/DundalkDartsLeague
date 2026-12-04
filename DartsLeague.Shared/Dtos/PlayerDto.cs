@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace DundalkDartsLeague.Shared.Dtos
 {
-	public class PlayertDto
+	public class PlayerDto
 	{
 		public int PlayerId { get; set; }
 		public string FirstName { get; set; }
@@ -15,7 +15,7 @@ namespace DundalkDartsLeague.Shared.Dtos
 		public string FullName => $"{FirstName} {LastName}";
 	}
 
-	public class UserSaveDto
+	public class PlayerSaveDto
 	{
 		[Required, StringLength(50)]
 		public string FirstName { get; set; } = string.Empty;

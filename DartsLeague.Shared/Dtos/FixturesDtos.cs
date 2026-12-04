@@ -21,7 +21,7 @@ namespace DundalkDartsLeague.Shared.Dtos
 		public int AwayScore { get; set; }
 	}
 
-	public class FixtureDetailsDto
+	public class FixtureDetailsDto : FixtureDto
 	{
 		public string? HomePlayerMotm { get; set; }
 		public string? AwayPlayerMotm { get; set; }
