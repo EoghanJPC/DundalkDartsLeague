@@ -4,11 +4,9 @@ namespace DundalkDartsLeague.Api.Models
 {
 	public class Fixture
 	{
-		public class Fixture
-		{
 			public int FixtureId { get; set; }
 
-			public int CompetitiionId { get; set; }
+			public int CompetitionId { get; set; }
 			public Competitions Competition { get; set; } = null!;
 
 			public int HomeTeamId { get; set; }
@@ -33,8 +31,6 @@ namespace DundalkDartsLeague.Api.Models
 			public DateTime? AwayConfirmed { get; set; }
 
 			public List<Game> Games { get; set; } = new();
-		}
-		}
-		}
+		
 	}
 }
