@@ -96,7 +96,7 @@ namespace DundalkDartsLeague.Api.Data
 				.HasMaxLength(30);
 
 			modelBuilder.Entity<Models.Competitions>()
-				.Property(c => c.type)
+				.Property(c => c.Type)
 				.HasConversion<string>()
 				.HasMaxLength(30);
 

@@ -1,5 +1,4 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using DundalkDartsLeague.Shared.Enums;
 
 namespace DundalkDartsLeague.Api.Models
 {
@@ -10,7 +9,7 @@ namespace DundalkDartsLeague.Api.Models
 		[MaxLength(100)]
 		public string CompetitionName { get; set; } = string.Empty;
 
-		public Competitions type { get; set; }
+		public Shared.Enums.Competitions Type { get; set; }
 
 		public int SeasonId { get; set; }
 		public Season Season { get; set; } = null!;
