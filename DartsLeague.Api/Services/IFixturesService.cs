@@ -6,7 +6,7 @@ namespace DundalkDartsLeague.Api.Services
 	{
 		Task<List<FixtureDto>> GetFixturesAsync(int? CompetitionId);
 		Task<List<FixtureDto>> GetUpcomingFixturesAsync(int? CompetitionId);
-		Task<Result<FixtureDto>> GetFixtureByIdAsync(int id);
+		Task<Result<FixtureDetailsDto>> GetFixtureByIdAsync(int id);
 		Task<Result<FixtureDto>> CreateFixtureAsync(FixtureSaveDto fixture);
 		Task<Result<FixtureDto>> UpdateFixtureAsync(int id, FixtureSaveDto fixture);
 		Task<Result<bool>> DeleteFixtureAsync(int id);

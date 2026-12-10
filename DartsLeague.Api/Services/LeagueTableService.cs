@@ -4,7 +4,7 @@ using DundalkDartsLeague.Shared.Dtos;
 
 namespace DundalkDartsLeague.Api.Services
 {
-	public class LeagueTableService
+	public class LeagueTableService : ILeagueTableService
 	{
 		private readonly IRepository<Divisions> _divisions;
 		private readonly ITeamRepository _teams;
@@ -14,7 +14,7 @@ namespace DundalkDartsLeague.Api.Services
 			_divisions = divisions;
 			_teams = teams;
 		}
-		public async Task<Result<List<LeagueTableDto>>> GetTableAsync(
+		public async Task<Result<List<LeagueTableDto>>> GetLeagueTableAsync(
 		int divisionId)
 		{
 			var division = await _divisions.GetByIdAsync(divisionId);

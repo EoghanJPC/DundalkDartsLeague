@@ -5,19 +5,19 @@ using DundalkDartsLeague.Shared.Dtos;
 
 namespace DundalkDartsLeague.Api.Services
 {
-	public class VenueService
+	public class VenueService : IVenueService
 	{
 		private readonly IRepository<Venue> _venues;
 		public VenueService(IRepository<Venue> venues)
 		{
 			_venues = venues;
 		}
-		public async Task<List<VenueDto>> GetAllAsync()
+		public async Task<List<VenueDto>> GetVenuesAsync()
 		{
 			var venues = await _venues.GetAllAsync();
 			return venues.OrderBy(v => v.VenueName).Select(v => v.VenDTO()).ToList();
 		}
-		public async Task<Result<VenueDto>> GetByIdAsync(int id)
+		public async Task<Result<VenueDto>> GetVenueByIdAsync(int id)
 		{
 			var venue = await _venues.GetByIdAsync(id);
 			if (venue is null)
@@ -27,7 +27,7 @@ namespace DundalkDartsLeague.Api.Services
 			}
 			return Result<VenueDto>.Alright(venue.VenDTO());
 		}
-		public async Task<Result<VenueDto>> CreateAsync(VenueSaveDto dto)
+		public async Task<Result<VenueDto>> CreateVenueAsync(VenueSaveDto dto)
 		{
 			var venue = new Venue();
 			dto.CopyFromDto(venue);
@@ -35,8 +35,7 @@ namespace DundalkDartsLeague.Api.Services
 			await _venues.SaveChangesAsync();
 			return Result<VenueDto>.Alright(venue.VenDTO());
 		}
-		public async Task<Result<VenueDto>> UpdateAsync(int id,
-		VenueSaveDto dto)
+		public async Task<Result<VenueDto>> UpdateVenueAsync(int id, VenueSaveDto dto)
 		{
 			var venue = await _venues.GetByIdAsync(id);
 			if (venue is null)
@@ -49,7 +48,7 @@ namespace DundalkDartsLeague.Api.Services
 			await _venues.SaveChangesAsync();
 			return Result<VenueDto>.Alright(venue.VenDTO());
 		}
-		public async Task<Result<bool>> DeleteAsync(int id)
+		public async Task<Result<bool>> DeleteVenueAsync(int id)
 		{
 			var venue = await _venues.GetByIdAsync(id);
 			if (venue is null)

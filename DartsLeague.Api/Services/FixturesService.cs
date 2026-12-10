@@ -8,7 +8,7 @@ using Microsoft.Build.Framework;
 
 namespace DundalkDartsLeague.Api.Services
 {
-	public class FixturesService
+	public class FixturesService : IFixturesService
 	{
 		private readonly IFixtureRepository _fixtures;
 		private readonly ICompetitionRepository _competitions;
@@ -22,19 +22,19 @@ namespace DundalkDartsLeague.Api.Services
 			_players = players;
 		}
 		
-		public async Task<List<FixtureDto>> GetAllAsync(int? competitionId)
+		public async Task<List<FixtureDto>> GetFixturesAsync(int? competitionId)
 		{
 			var fixtures = competitionId is null
 			? await _fixtures.GetAllAsync()
 			: await _fixtures.GetByCompetitionAsync(competitionId.Value);
 			return fixtures.Select(f => f.FixDTO()).ToList();
 		}
-		public async Task<List<FixtureDto>> GetUpcomingAsync(int? divisionId)
+		public async Task<List<FixtureDto>> GetUpcomingFixturesAsync(int? divisionId)
 		{
 			var fixtures = await _fixtures.GetUpcomingAsync(divisionId);
 			return fixtures.Select(f => f.FixDTO()).ToList();
 		}
-		public async Task<Result<FixtureDetailsDto>> GetByIdAsync(int id)
+		public async Task<Result<FixtureDetailsDto>> GetFixtureByIdAsync(int id)
 		{
 			var fixture = await _fixtures.GetByIdAsync(id);
 			if (fixture is null)
@@ -43,7 +43,7 @@ namespace DundalkDartsLeague.Api.Services
 			}
 			return Result<FixtureDetailsDto>.Alright(fixture.FixDetDTO());
 		}
-		public async Task<Result<FixtureDto>> CreateAsync(FixtureSaveDto dto)
+		public async Task<Result<FixtureDto>> CreateFixtureAsync(FixtureSaveDto dto)
 		{
 			var check = await CheckFixtureAsync(dto);
 			if (check.Error is not null)
@@ -59,7 +59,7 @@ namespace DundalkDartsLeague.Api.Services
 			await _fixtures.SaveChangesAsync();
 			return Result<FixtureDto>.Alright(fixture.FixDTO());
 		}
-		public async Task<Result<FixtureDto>> UpdateAsync(int id, FixtureSaveDto dto)
+		public async Task<Result<FixtureDto>> UpdateFixtureAsync(int id, FixtureSaveDto dto)
 		{
 			var fixture = await _fixtures.GetByIdAsync(id);
 			if (fixture is null)
@@ -84,7 +84,7 @@ namespace DundalkDartsLeague.Api.Services
 			await _fixtures.SaveChangesAsync();
 			return Result<FixtureDto>.Alright(fixture.FixDTO());
 		}
-		public async Task<Result<bool>> DeleteAsync(int id)
+		public async Task<Result<bool>> DeleteFixtureAsync(int id)
 		{
 			var fixture = await _fixtures.GetByIdAsync(id);
 			if (fixture is null)
@@ -96,7 +96,7 @@ namespace DundalkDartsLeague.Api.Services
 			await _fixtures.SaveChangesAsync();
 			return Result<bool>.Alright(true);
 		}
-		public async Task<Result<FixtureDetailsDto>> SubmitResultAsync(int id, SubmitResultDto dto, int? callerTeamId, bool isAdmin)
+		public async Task<Result<FixtureDetailsDto>> SubmitResultsAsync(int id, SubmitResultDto dto, int? callerTeamId, bool isAdmin)
 		{
 			var fixture = await _fixtures.GetByIdAsync(id);
 			if (fixture is null)
@@ -205,31 +205,31 @@ namespace DundalkDartsLeague.Api.Services
 			await _fixtures.SaveChangesAsync();
 			return Result<FixtureDetailsDto>.Alright(fixture.FixDetDTO());
 		}
-		public async Task<Result<FixtureDetailsDto>> SetManOfMatchAsync(int id, MotmDto dto, int? callerTeamId, bool isAdmin)
+		public async Task<Result<FixtureDetailsDto>> SetManOfTheMatchAsync(int fixtureId, MotmDto motm, int? TeamId, bool isAdmin)
 		{
-			var fixture = await _fixtures.GetByIdAsync(id);
+			var fixture = await _fixtures.GetByIdAsync(fixtureId);
 			if (fixture is null)
 			{
-				return NotFound(id);
+				return NotFound(fixtureId);
 			}
 			if (fixture.Games.Count == 0)
 			{
 				return Invalid("Enter the result before picking man of the match.");
 			}
 			var game = fixture.Games.FirstOrDefault(g =>
-			g.HomePlayerId == dto.PlayerId || g.AwayPlayerId == dto.PlayerId);
+			g.HomePlayerId == motm.PlayerId || g.AwayPlayerId == motm.PlayerId);
 			if (game is null)
 			{
 				return Invalid("That player didn't play in this fixture.");
 			}
-			bool playedForHome = game.HomePlayerId == dto.PlayerId;
+			bool playedForHome = game.HomePlayerId == motm.PlayerId;
 			if (!isAdmin)
 			{
-				if (!IsInFixture(fixture, callerTeamId))
+				if (!IsInFixture(fixture, TeamId))
 				{
 					return Forbidden("Only the captains in this fixture can pick man of the match.");
 				}
-				bool callerIsHome = callerTeamId == fixture.HomeTeamId;
+				bool callerIsHome = TeamId == fixture.HomeTeamId;
 				if (callerIsHome == playedForHome)
 				{
 					return Invalid("Pick a player from the other team.");

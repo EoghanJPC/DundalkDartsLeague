@@ -5,7 +5,7 @@ using DundalkDartsLeague.Shared.Dtos;
 
 namespace DundalkDartsLeague.Api.Services
 {
-	public class CompetitionServices
+	public class CompetitionServices : ICompetitionsServices
 	{
 		private readonly ICompetitionRepository _competitions;
 		private readonly IRepository<Season> _seasons;
@@ -16,14 +16,14 @@ namespace DundalkDartsLeague.Api.Services
 			_seasons = seasons;
 			_divisions = divisions;
 		}
-		public async Task<List<CompetitionDto>> GetAllAsync(Shared.Enums.Competitions? type)
+		public async Task<List<CompetitionDto>> GetCompetitionsAsync(Shared.Enums.Competitions? type)
 		{
 			var competitions = type is null
 			? await _competitions.GetAllAsync()
 			: await _competitions.GetByTypeAsync(type.Value);
 			return competitions.Select(c => c.CompDTO()).ToList();
 		}
-		public async Task<Result<CompetitionDto>> GetByIdAsync(int id)
+		public async Task<Result<CompetitionDto>> GetCompetitionByIdAsync(int id)
 		{
 			var competition = await _competitions.GetByIdAsync(id);
 			if (competition is null)
@@ -33,7 +33,7 @@ namespace DundalkDartsLeague.Api.Services
 			}
 			return Result<CompetitionDto>.Alright(competition.CompDTO());
 		}
-		public async Task<Result<CompetitionDto>> CreateAsync(CompetitionSaveDto dto)
+		public async Task<Result<CompetitionDto>> CreateCompetitionAsync(CompetitionSaveDto dto)
 		{
 			var seasons = await _seasons.GetAllAsync();
 			var season = seasons.FirstOrDefault(s => s.IsCurrent);
@@ -55,7 +55,7 @@ namespace DundalkDartsLeague.Api.Services
 			await _competitions.SaveChangesAsync();
 			return Result<CompetitionDto>.Alright(competition.CompDTO());
 		}
-		public async Task<Result<CompetitionDto>> UpdateAsync(int id, CompetitionSaveDto dto)
+		public async Task<Result<CompetitionDto>> UpdateCompetitionAsync(int id, CompetitionSaveDto dto)
 		{
 			var competition = await _competitions.GetByIdAsync(id);
 			if (competition is null)
@@ -74,7 +74,7 @@ namespace DundalkDartsLeague.Api.Services
 			await _competitions.SaveChangesAsync();
 			return Result<CompetitionDto>.Alright(competition.CompDTO());
 		}
-		public async Task<Result<bool>> DeleteAsync(int id)
+		public async Task<Result<bool>> DeleteCompetitionAsync(int id)
 		{
 			var competition = await _competitions.GetByIdAsync(id);
 			if (competition is null)

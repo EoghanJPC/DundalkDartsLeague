@@ -6,7 +6,7 @@ using Mono.TextTemplating;
 
 namespace DundalkDartsLeague.Api.Services
 {
-	public class PlayerService
+	public class PlayerService : IPlayerService
 	{
 		private readonly IPlayerRespository _players;
 		private readonly ITeamRepository _teams;
@@ -37,7 +37,7 @@ namespace DundalkDartsLeague.Api.Services
 			}
 			return Result<PlayerDto>.Alright(player.PlayerDTO());
 		}
-		public async Task<Result<PlayerDto>> CreateAsync(PlayerSaveDto dto, int? TeamId, bool isAdmin)
+		public async Task<Result<PlayerDto>> CreatePlayerAsync(PlayerSaveDto dto, int? TeamId, bool isAdmin)
 		{
 			var team = await _teams.GetByIdAsync(dto.TeamId);
 			if (team is null)
@@ -57,7 +57,7 @@ namespace DundalkDartsLeague.Api.Services
 			await _players.SaveChangesAsync();
 			return Result<PlayerDto>.Alright(player.PlayerDTO());
 		}
-		public async Task<Result<PlayerDto>> UpdateAsync(int id, PlayerSaveDto dto, int? TeamId, bool isAdmin)
+		public async Task<Result<PlayerDto>> UpdatePlayerAsync(int id, PlayerSaveDto dto, int? TeamId, bool isAdmin)
 		{
 			var player = await _players.GetByIdAsync(id);
 			if (player is null)
@@ -83,14 +83,14 @@ namespace DundalkDartsLeague.Api.Services
 			await _players.SaveChangesAsync();
 			return Result<PlayerDto>.Alright(player.PlayerDTO());
 		}
-		public async Task<Result<bool>> DeleteAsync(int id, int? callerTeamId, bool isAdmin)
+		public async Task<Result<bool>> DeletePlayerAsync(int id, int? TeamId, bool isAdmin)
 		{
 			var player = await _players.GetByIdAsync(id);
 			if (player is null)
 			{
 				return Result<bool>.NotFound($"Player {id} was not found.");
 			}
-			if (!CanManage(player.TeamId, callerTeamId, isAdmin))
+			if (!CanManage(player.TeamId, TeamId, isAdmin))
 			{
 				return Result<bool>.Forbidden(
 				"Captains can only remove players from their own team.");
