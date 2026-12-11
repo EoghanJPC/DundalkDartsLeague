@@ -35,7 +35,7 @@ namespace DundalkDartsLeague.Shared.Dtos
 
 	public class SubmitResultDto 
 	{
-		[Length(6, 6)]
+		[Length(1, 6)]
 		public List<GameResultDto> GameResults { get; set; } = new();
 	}
 

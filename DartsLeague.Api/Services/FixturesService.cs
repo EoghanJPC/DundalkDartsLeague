@@ -111,12 +111,16 @@ namespace DundalkDartsLeague.Api.Services
 			{
 				return Invalid("Both captains have already confirmed this result.");
 			}
-			var numbers = dto.GameResults.Select(g => g.GameNumber).OrderBy(n => n);
-			var expected = Enumerable.Range(1, MatchRules.GamesToPlay);
-			if (!numbers.SequenceEqual(expected))
+
+			var numbers = dto.GameResults.Select(g => g.GameNumber).ToList();
+			bool numbersOk = numbers.Count >= 1 && numbers.Count <= MatchRules.GamesToPlay
+				&& numbers.Distinct().Count() == numbers.Count
+				&& numbers.All(n => n >= 1 && n <= MatchRules.GamesToPlay);
+			if (!numbersOk)
 			{
-				return Invalid("Enter exactly 6 games, numbered 1 to 6.");
+				return Invalid("Send between 1 and 6 games, numbered 1 to 6, with no repeats.");
 			}
+
 			var playerIds = dto.GameResults
 			.SelectMany(g => new[] { g.HomePlayerId, g.AwayPlayerId })
 			.Distinct()
@@ -166,10 +170,14 @@ namespace DundalkDartsLeague.Api.Services
 			}
 			fixture.HomeGamesWon = dto.GameResults.Count(g => g.HomeLegs > g.AwayLegs);
 			fixture.AwayGamesWon = dto.GameResults.Count(g => g.AwayLegs > g.HomeLegs);
-			fixture.status = Fixtures.Scheduled;
+			bool allGamesIn = dto.GameResults.Count == MatchRules.GamesToPlay;
+			fixture.status = allGamesIn ? Fixtures.ToBeConfirmed : Fixtures.Scheduled;
 			fixture.HomeConfirmed = null;
 			fixture.AwayConfirmed = null;
-			SignForCaller(fixture, callerTeamId);
+			if (allGamesIn)
+			{
+				SignForCaller(fixture, callerTeamId);
+			}
 			await _fixtures.SaveChangesAsync();
 			return Result<FixtureDetailsDto>.Alright(fixture.FixDetDTO());
 		}

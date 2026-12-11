@@ -8,6 +8,7 @@ namespace DundalkDartsLeague.Shared.Enums
 	public enum Fixtures
 	{
 		Scheduled,
+		ToBeConfirmed,
 		Completed,
 		Postponed
 	}
