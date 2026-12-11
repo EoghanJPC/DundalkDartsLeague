@@ -114,9 +114,10 @@ namespace DundalkDartsLeague.Api.Data
 			};
 
 			var fixtures = new List<Fixture>();
+			var leagueDivisions = new[] { premier, division1, division2 };
 			for (int d = 0; d < 3; d++)
 			{
-				var divisionTeams = teams.Skip(d * 4).Take(4).ToList();
+				var divisionTeams = teams.Where(t => t.Division == leagueDivisions[d]).ToList();
 				fixtures.AddRange(RoundRobin(competitions[d], divisionTeams));
 			}
 
@@ -198,28 +199,42 @@ namespace DundalkDartsLeague.Api.Data
 			}
 		}
 
+	
 		private static List<Fixture> RoundRobin(Models.Competitions competition, List<Team> t)
 		{
-			var firstNight = DateTime.Today.AddDays(7).AddHours(20.5);
-			var pairings = new (int Home, int Away)[][]
+			var firstNight = DateTime.Today.AddHours(20.5);   
+			var seats = new List<Team?>(t);
+
+			if (seats.Count % 2 == 1)
 			{
-				new[] { (0, 1), (2, 3) },
-				new[] { (2, 0), (3, 1) },
-				new[] { (0, 3), (1, 2) }
-			};
+				seats.Add(null); 
+			}
+
 			var fixtures = new List<Fixture>();
-			for (int week = 0; week < pairings.Length; week++)
+			for (int week = 0; week < seats.Count - 1; week++)
 			{
-				foreach (var (home, away) in pairings[week])
+				for (int i = 0; i < seats.Count / 2; i++)
 				{
+					var first = seats[i];
+					var second = seats[seats.Count - 1 - i];
+					if (first is null || second is null)
+					{
+						continue;   
+					}
+
+					bool swap = week % 2 == 1;   
 					fixtures.Add(new Fixture
 					{
 						Competition = competition,
-						HomeTeam = t[home],
-						AwayTeam = t[away],
+						HomeTeam = swap ? second : first,
+						AwayTeam = swap ? first : second,
 						FixtureDate = firstNight.AddDays(7 * week)
 					});
 				}
+
+				var last = seats[seats.Count - 1];
+				seats.RemoveAt(seats.Count - 1);
+				seats.Insert(1, last);
 			}
 			return fixtures;
 		}
