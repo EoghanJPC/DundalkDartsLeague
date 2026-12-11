@@ -20,7 +20,11 @@
 		{
 			int legsToWin = LegsToWin(bestOf);
 
-			return homeLegsWon >= legsToWin || awayLegsWon >= legsToWin;
+			bool homeWon = homeLegsWon == legsToWin && awayLegsWon >= 0 && awayLegsWon < legsToWin;
+
+			bool awayWon = awayLegsWon == legsToWin && homeLegsWon >= 0 && homeLegsWon < legsToWin;
+
+			return homeWon || awayWon;
 		}
 
 		public static MatchResult GetMatchResult(int homeLegsWon, int awayLegsWon)

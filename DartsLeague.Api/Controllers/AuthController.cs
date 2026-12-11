@@ -3,7 +3,6 @@ using DundalkDartsLeague.Api.Services;
 using DundalkDartsLeague.Shared.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Mono.TextTemplating;
 
 namespace DundalkDartsLeague.Api.Controllers
 {

@@ -1,9 +1,7 @@
 ﻿using DundalkDartsLeague.Api.Models;
 using DundalkDartsLeague.Shared;
-using DundalkDartsLeague.Shared.Enums;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Mono.TextTemplating;
 
 namespace DundalkDartsLeague.Api.Data
 {

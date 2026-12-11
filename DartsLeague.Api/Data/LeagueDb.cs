@@ -1,5 +1,4 @@
 ﻿using DundalkDartsLeague.Api.Models;
-using DundalkDartsLeague.Shared.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 
