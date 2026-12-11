@@ -1,0 +1,37 @@
+﻿@page "/login"
+@inject LeagueApiClient Api
+@inject UserSession Session
+@inject NavigationManager Nav
+
+<PageTitle>Captain log in</PageTitle>
+<h1>Captain log in</h1>
+
+@if (Session.IsLoggedIn)
+{
+    <p>You're logged in as @(Session.Login?.Email).</p>
+    <button class="btn btn-secondary" @onclick="Session.SignOut">Log out</button>
+}
+else
+{
+    @if (error is not null)
+    {
+        <p class="text-danger">@error</p>
+    }
+    <div class="mb-2"><label>Email</label><input class="form-control" @bind="login.Email" /></div>
+    <div class="mb-2"><label>Password</label><input class="form-control" type="password" @bind="login.Password" /></div>
+    <button class="btn btn-success" @onclick="LogIn">Log in</button>
+}
+
+@code {
+    private LoginDto login = new();
+    private string? error;
+
+    private async Task LogIn()
+    {
+        error = await Api.LoginAsync(login);
+        if (error is null)
+        {
+            Nav.NavigateTo("fixtures");
+        }
+    }
+}

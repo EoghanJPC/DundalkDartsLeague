@@ -1,0 +1,101 @@
+﻿@page "/fixtures/{FixtureId:int}/scores"
+@inject LeagueApiClient Api
+@inject NavigationManager Nav
+
+@if (fixture is null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <h1>@fixture.HomeTeamName v @fixture.AwayTeamName</h1>
+    <p>Fill in each game as it finishes and press Save. Leave games not played yet empty.</p>
+
+    @if (error is not null)
+    {
+        <p class="text-danger">@error</p>
+    }
+
+    <table class="table">
+        <thead><tr><th>#</th><th>@fixture.HomeTeamName</th><th>Legs</th><th>Legs</th><th>@fixture.AwayTeamName</th></tr></thead>
+        <tbody>
+            @foreach (var game in games)
+            {
+                <tr>
+                    <td>@game.GameNumber</td>
+                    <td>
+                        <select class="form-select" @bind="game.HomePlayerId">
+                            <option value="0">-</option>
+                            @foreach (var p in homePlayers)
+                            {
+                                <option value="@p.PlayerId">@p.FullName</option>
+                            }
+                        </select>
+                    </td>
+                    <td><input class="form-control" type="number" min="0" @bind="game.HomeLegs" /></td>
+                    <td><input class="form-control" type="number" min="0" @bind="game.AwayLegs" /></td>
+                    <td>
+                        <select class="form-select" @bind="game.AwayPlayerId">
+                            <option value="0">-</option>
+                            @foreach (var p in awayPlayers)
+                            {
+                                <option value="@p.PlayerId">@p.FullName</option>
+                            }
+                        </select>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <button class="btn btn-success" @onclick="Save">Save scores</button>
+    <a class="btn btn-secondary" href="fixtures/@FixtureId">Back to the match</a>
+}
+
+@code {
+    [Parameter]
+    public int FixtureId { get; set; }
+
+    private FixtureDetailsDto? fixture;
+    private List<PlayerDto> homePlayers = new();
+    private List<PlayerDto> awayPlayers = new();
+    private List<GameResultDto> games = new();
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        fixture = await Api.GetFixtureAsync(FixtureId);
+        if (fixture is null)
+        {
+            return;
+        }
+        homePlayers = await Api.GetPlayersAsync(fixture.HomeTeamId);
+        awayPlayers = await Api.GetPlayersAsync(fixture.AwayTeamId);
+
+        for (int n = 1; n <= 6; n++)
+        {
+            var saved = fixture.Games.FirstOrDefault(x => x.GameNumber == n);
+            games.Add(new GameResultDto
+            {
+                GameNumber = n,
+                HomePlayerId = saved?.HomePlayerId ?? 0,
+                AwayPlayerId = saved?.AwayPlayerId ?? 0,
+                HomeLegs = saved?.HomeLegs ?? 0,
+                AwayLegs = saved?.AwayLegs ?? 0
+            });
+        }
+    }
+
+    private async Task Save()
+    {
+        var played = games
+            .Where(g => g.HomePlayerId != 0 && g.AwayPlayerId != 0 && g.HomeLegs + g.AwayLegs > 0)
+            .ToList();
+
+        error = await Api.SubmitResultAsync(FixtureId, new SubmitResultDto { GameResults = played });
+        if (error is null)
+        {
+            Nav.NavigateTo($"fixtures/{FixtureId}");
+        }
+    }
+}
