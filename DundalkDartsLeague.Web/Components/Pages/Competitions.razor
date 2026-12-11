@@ -1,0 +1,52 @@
+﻿@page "/competitions"
+@inject LeagueApiClient Api
+
+
+<PageTitle>Competitions</PageTitle>
+<h1>Competitions</h1>
+@if (errorMessage is not null)
+{
+	<p class="text-danger">@errorMessage</p>
+}
+else if (competitions is null)
+{
+	<p>Loading...</p>
+}
+else
+{
+	<div>
+		@foreach (var group in competitions.GroupBy(c => c.Type).OrderBy(g => g.Key))	
+		{
+			<h2>@group.Key</h2>
+			<ul>
+			@foreach (var competition in group)
+			{
+				<li>
+				@competition.CompetitionName
+				@if (competition.DivisionName is not null)
+				{
+					<span>(@competition.DivisionName)</span>
+				}
+				</li>
+			}
+			</ul>
+		}	
+	</div>
+}
+
+@code {
+private List<CompetitionDto>? competitions;
+private string? errorMessage;
+
+protected override async Task OnInitializedAsync()
+{
+	try
+	{
+		competitions = await Api.GetCompetitionsAsync();
+	}
+	catch (HttpRequestException)
+	{
+		errorMessage = "Couldn't reach the API. Is DartsLeague.Api running?";
+	}
+}
+}

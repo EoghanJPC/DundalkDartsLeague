@@ -1,0 +1,63 @@
+﻿@page "/fixtures"
+@inject LeagueApiClient Api
+
+<PageTitle>Upcoming fixtures</PageTitle>
+<h1>Upcoming fixtures</h1>
+
+@if (errorMessage is not null)
+{
+	<p class="text-danger">@errorMessage</p>
+}
+else if (fixtures is null)
+{
+	<p>Loading...</p>
+}
+else if (fixtures.Count == 0)
+{
+	<p>No fixtures coming up.</p>
+}
+else
+{
+<table class="table">
+	<thead>
+		<tr>
+			<th>Date</th>
+			<th>Competition</th>
+			<th>Home</th>
+			<th></th>
+			<th>Away</th>
+			<th>Venue</th>
+		</tr>
+	</thead>
+<tbody>
+
+@foreach (var fixture in fixtures)
+{
+	<tr>
+		<td>@fixture.MatchDay.ToString("ddd d MMM, HH:mm")</td>
+		<td>@fixture.CompetitionName</td>
+		<td>@fixture.HomeTeamName</td>
+		<td>v</td>
+		<td>@fixture.AwayTeamName</td>
+		<td>@fixture.VenueName</td>
+	</tr>
+}
+</tbody>
+</table>
+}
+
+@code {
+private List<FixtureDto>? fixtures;
+private string? errorMessage;
+protected override async Task OnInitializedAsync()
+{
+	try
+	{
+		fixtures = await Api.GetUpcomingFixturesAsync();
+	}
+	catch (HttpRequestException)
+	{
+		errorMessage = "Couldn't reach the API. Is DartsLeague.Api running?";
+	}
+}
+}

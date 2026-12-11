@@ -1,23 +1,66 @@
 ﻿@inherits LayoutComponentBase
-
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
-
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
-        </div>
-
-        <article class="content px-4">
-            @Body
-        </article>
-    </main>
+@inject LeagueApiClient Api
+@inject NavigationManager Nav
+<div class="app-shell">
+	<header class="top-bar">
+		<a class="brand" href="">Dundalk &amp; District Darts League</a>
+		<div class="division-picker">
+			<label for="division">Division</label>
+			<select id="division" value="@SelectedDivisionId"
+					@onchange="OnDivisionChanged">
+				@foreach (var division in divisions)
+				{
+					<option value="@division.DivId">@division.DivName</option>
+				}
+			</select>
+		</div>
+	</header>
+	<div class="body-row">
+		<main class="content">
+			@Body
+		</main>
+		<aside class="side-nav">
+			<NavMenu />
+		</aside>
+	</div>
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>
-    An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
-    <span class="dismiss">🗙</span>
+	An unhandled error has occurred.
+	<a href="." class="reload">Reload</a>
+	<span class="dismiss">&times;</span>
 </div>
+@code {
+private List<LeagueDivisionsDto> divisions = new();
+	protected override async Task OnInitializedAsync()
+	{
+		try
+		{
+			divisions = await Api.GetDivisionsAsync();
+		}
+		catch (HttpRequestException)
+		{
+		}
+	}
+
+	private int SelectedDivisionId
+	{
+		get
+		{
+			var path = Nav.ToBaseRelativePath(Nav.Uri);
+			if (path.StartsWith("table/") &&
+			int.TryParse(path.Substring("table/".Length), out var id))
+			{
+				return id;
+			}
+			return divisions.FirstOrDefault()?.DivId ?? 0;
+		}
+	}
+	private void OnDivisionChanged(ChangeEventArgs e)
+	{
+		if (int.TryParse(e.Value?.ToString(), out var divisionId))
+		{
+			Nav.NavigateTo($"table/{divisionId}");
+		}
+	}
+}

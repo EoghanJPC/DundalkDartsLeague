@@ -1,7 +1,82 @@
 ﻿@page "/"
+@page "/table/{DivisionId:int}"
+@inject LeagueApiClient Api
 
-<PageTitle>Home</PageTitle>
+<PageTitle>League table</PageTitle>
+	@if (errorMessage is not null)
+	{
+		<p class="text-danger">@errorMessage</p>
+	}
+	else if (division is null)
+	{
+		<p>Loading...</p>
+	}
+	else
+	{
+		<h1>@division.DivName</h1>
+		<p>Best of @division.BestOf legs per game</p>
+		<table class="table table-striped">
+		<thead>
+		<tr>
+		<th>Pos</th>
+		<th>Team</th>
+		<th title="Played">P</th>
+		<th title="Won">W</th>
+		<th title="Drawn">D</th>
+		<th title="Lost">L</th>
+		<th title="Legs For">LF</th>
+		<th title="Legs Against">LA</th>
+		<th title="Points">Pts</th>
+		</tr>
+		</thead>
+		<tbody>
+	@foreach (var row in table)
+	{
+		<tr>
+		<td>@row.Position</td>
+		<td>@row.TeamName</td>
+		<td>@row.MatchesPlayed</td>
+		<td>@row.MatchesWon</td>
+		<td>@row.MatchesDrawn</td>
+		<td>@row.MatchesLost</td>
+		<td>@row.LegsWon</td>
+		<td>@row.LegsLost</td>
+		<td><strong>@row.Points</strong></td>
+		</tr>
+	}
+	</tbody>
+	</table>
+}
 
-<h1>Hello, world!</h1>
 
-Welcome to your new app.
+@code {
+[Parameter]
+public int? DivisionId { get; set; }
+private LeagueDivisionsDto? division;
+private List<LeagueTableDto> table = new();
+private string? errorMessage;
+protected override async Task OnParametersSetAsync()
+
+{
+	try
+	{
+
+	errorMessage = null;
+	var divisions = await Api.GetDivisionsAsync();
+	division = DivisionId is null
+	? divisions.FirstOrDefault()
+	: divisions.FirstOrDefault(d => d.DivId == DivisionId);
+
+	if (division is null)
+		{
+		errorMessage = "That division doesn't exist.";
+		return;
+		}
+			table = await Api.GetLeagueTableAsync(division.DivId);
+		}
+		catch (HttpRequestException)
+		{
+			errorMessage = "Couldn't reach the API. Is DartsLeague.Api running?";
+		}
+	}
+}
