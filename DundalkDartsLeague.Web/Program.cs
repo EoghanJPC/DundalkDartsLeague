@@ -1,3 +1,4 @@
+using DundalkDartsLeague.Web.Services;
 using DundalkDartsLeague.Web.Components;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -5,6 +6,13 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddRazorComponents()
 	.AddInteractiveServerComponents();
+
+var apiBaseUrl = builder.Configuration["ApiBaseUrl"]
+?? throw new InvalidOperationException(
+"ApiBaseUrl is missing from appsettings.json");
+
+builder.Services.AddHttpClient<LeagueApiClient>(client =>
+client.BaseAddress = new Uri(apiBaseUrl));
 
 var app = builder.Build();
 
