@@ -58,3 +58,393 @@ h1:focus {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+:root {
+    --green: #00703c;
+    --green-dark: #004d2e;
+    --green-light: #e6f3ec;
+    --gold: #ffc72c;
+    --red: #c8102e;
+    --ink: #15191b;
+    --muted: #5b6862;
+    --bg: #f2f5f3;
+    --line: #dfe6e2;
+}
+
+body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, Arial, sans-serif;
+}
+
+a {
+    color: var(--green);
+}
+
+h1 {
+    font-size: 1.9rem;
+    font-weight: 800;
+}
+
+    h1::after {
+        content: "";
+        display: block;
+        width: 3rem;
+        height: 4px;
+        margin-top: 0.4rem;
+        border-radius: 2px;
+        background: var(--gold);
+    }
+
+.subtitle {
+    color: var(--muted);
+}
+
+.content h2 {
+    margin-top: 1.5rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.content .table {
+    --bs-table-striped-bg: #f6faf7;
+    background: white;
+    border: 1px solid var(--line);
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(0, 51, 31, 0.07);
+    margin-bottom: 2rem;
+}
+
+    .content .table th,
+    .content .table td {
+        padding: 0.75rem 0.9rem;
+        vertical-align: middle;
+    }
+
+    .content .table thead th {
+        background: var(--green-light);
+        color: var(--green-dark);
+        font-size: 0.72rem;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        border-bottom: 2px solid var(--green);
+    }
+
+    .content .table tbody tr:hover > * {
+        --bs-table-bg-state: #fff6d6;
+    }
+
+.league-table th,
+.league-table td {
+    text-align: center;
+}
+
+.league-table .team {
+    text-align: left;
+    font-weight: 600;
+}
+
+.league-table .pts {
+    color: var(--green-dark);
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.pos {
+    display: inline-grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    background: var(--bg);
+    font-weight: 700;
+}
+
+.leader .pos {
+    background: var(--gold);
+}
+
+.vs,
+.score {
+    display: inline-block;
+    min-width: 3.6rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    text-align: center;
+    font-weight: 800;
+}
+
+.vs {
+    background: var(--bg);
+    color: var(--muted);
+}
+
+.score {
+    background: var(--ink);
+    color: white;
+}
+
+    .score.live {
+        background: var(--red);
+    }
+
+        .score.live::after {
+            content: "LIVE";
+            margin-left: 0.4rem;
+            font-size: 0.65rem;
+            letter-spacing: 0.05em;
+        }
+
+.details-link {
+    display: inline-block;
+    padding: 0.25rem 0.8rem;
+    border: 1px solid var(--green);
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+    .details-link:hover {
+        background: var(--green);
+        color: white;
+    }
+
+.match-hero {
+    margin-bottom: 1.25rem;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 5px solid var(--gold);
+    border-radius: 12px;
+    background: var(--green);
+    color: white;
+}
+
+    .match-hero h1::after {
+        display: none;
+    }
+
+    .match-hero p {
+        margin: 0;
+        opacity: 0.9;
+    }
+
+.btn-success {
+    --bs-btn-bg: var(--green);
+    --bs-btn-border-color: var(--green);
+    --bs-btn-hover-bg: var(--green-dark);
+    --bs-btn-hover-border-color: var(--green-dark);
+    --bs-btn-active-bg: var(--green-dark);
+}
+
+.btn-warning {
+    --bs-btn-bg: var(--gold);
+    --bs-btn-border-color: var(--gold);
+    --bs-btn-hover-bg: #ffd65c;
+    --bs-btn-hover-border-color: #ffd65c;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 0.2rem rgba(0, 112, 60, 0.2);
+}
+
+.login-card {
+    max-width: 420px;
+    padding: 1.5rem;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 51, 31, 0.07);
+}
+
+.comp-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 0;
+    list-style: none;
+}
+
+    .comp-list li {
+        min-width: 230px;
+        padding: 0.9rem 1rem;
+        background: white;
+        border: 1px solid var(--line);
+        border-top: 4px solid var(--green);
+        border-radius: 10px;
+        font-weight: 600;
+    }
+
+@media (max-width: 700px) {
+    .content .table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+}
+
+
+css
+.app-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 0.85rem 1.5rem;
+    background: var(--green);
+    border-bottom: 5px solid var(--gold);
+    color: white;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: white;
+    font-size: 1.25rem;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+    .brand small {
+        display: block;
+        color: var(--gold);
+        font-size: 0.72rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+.division-picker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+}
+
+    .division-picker select {
+        padding: 0.4rem 0.75rem;
+        border: 2px solid var(--gold);
+        border-radius: 8px;
+        font-weight: 700;
+    }
+
+.body-row {
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    gap: 1.5rem;
+    width: 100%;
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 1.5rem;
+}
+
+.content {
+    flex: 1;
+    min-width: 0;
+}
+
+.side-nav {
+    width: 230px;
+    padding: 1rem;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 51, 31, 0.07);
+}
+
+.site-footer {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.9rem 1.5rem;
+    background: var(--ink);
+    border-top: 4px solid var(--red);
+    color: #c9d1cd;
+    font-size: 0.9rem;
+}
+
+    .site-footer strong {
+        color: var(--gold);
+    }
+
+@media (max-width: 700px) {
+    .body-row {
+        flex-direction: column;
+        padding: 1rem;
+    }
+
+    .side-nav {
+        width: 100%;
+        order: -1;
+    }
+}
+
+#blazor-error-ui {
+    background: lightyellow;
+    bottom: 0;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    box-sizing: border-box;
+    display: none;
+    left: 0;
+    padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+    #blazor-error-ui .dismiss {
+        cursor: pointer;
+        position: absolute;
+        right: 0.75rem;
+        top: 0.5rem;
+    }
+
+3. Layout/NavMenu.razor.css: replace the whole file
+
+The active link changes from solid green to light green with a gold bar.
+
+css
+.nav-title {
+    margin: 0 0 0.6rem 0.5rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+}
+
+.nav-item ::deep a {
+    display: block;
+    margin-bottom: 2px;
+    padding: 0.55rem 0.75rem;
+    border-left: 4px solid transparent;
+    border-radius: 6px;
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+    .nav-item ::deep a:hover {
+        background: var(--green-light);
+    }
+
+    .nav-item ::deep a.active {
+        background: var(--green-light);
+        border-left-color: var(--gold);
+        color: var(--green-dark);
+    }

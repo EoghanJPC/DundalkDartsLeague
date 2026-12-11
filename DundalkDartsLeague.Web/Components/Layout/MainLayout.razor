@@ -3,7 +3,10 @@
 @inject NavigationManager Nav
 <div class="app-shell">
 	<header class="top-bar">
-		<a class="brand" href="">Dundalk &amp; District Darts League</a>
+		<a class="brand" href="">
+			<span>🎯</span>
+			<span>Dundalk &amp; District Darts League<small>Season 2026/27</small></span>
+		</a>
 		<div class="division-picker">
 			<label for="division">Division</label>
 			<select id="division" value="@SelectedDivisionId"
@@ -23,6 +26,11 @@
 			<NavMenu />
 		</aside>
 	</div>
+
+	<footer class="site-footer">
+		<span>Dundalk &amp; District Darts League</span>
+		<span>Sponsored by <strong>Tuborg</strong></span>
+	</footer>
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>

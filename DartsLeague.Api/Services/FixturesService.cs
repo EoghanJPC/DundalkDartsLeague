@@ -188,7 +188,7 @@ namespace DundalkDartsLeague.Api.Services
 			{
 				return NotFound(id);
 			}
-			if (fixture.status != Fixtures.Scheduled)
+			if (fixture.status != Fixtures.ToBeConfirmed)
 			{
 				return Invalid("There is no result waiting to be confirmed.");
 			}

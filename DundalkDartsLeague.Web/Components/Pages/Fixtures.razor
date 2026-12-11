@@ -22,7 +22,16 @@ else
                 <tr>
                     <td>@f.MatchDay.ToString("ddd d MMM, HH:mm")</td>
                     <td>@f.HomeTeamName</td>
-                    <td>@(f.HomeScore + f.AwayScore > 0 ? $"{f.HomeScore} - {f.AwayScore} (live)" : "v")</td>
+                    <td>
+                        @if (f.HomeScore + f.AwayScore > 0)
+                        {
+                            <span class="score live">@f.HomeScore - @f.AwayScore</span>
+                        }
+                        else
+                        {
+                            <span class="vs">v</span>
+                        }
+                    </td>
                     <td>@f.AwayTeamName</td>
                     <td>@f.VenueName</td>
                     <td><a href="fixtures/@f.FixtureId">Details</a></td>

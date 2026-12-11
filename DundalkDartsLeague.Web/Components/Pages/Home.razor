@@ -32,16 +32,16 @@
 		<tbody>
 	@foreach (var row in table)
 	{
-		<tr>
-		<td>@row.Position</td>
-		<td>@row.TeamName</td>
-		<td>@row.MatchesPlayed</td>
-		<td>@row.MatchesWon</td>
-		<td>@row.MatchesDrawn</td>
-		<td>@row.MatchesLost</td>
-		<td>@row.LegsWon</td>
-		<td>@row.LegsLost</td>
-		<td><strong>@row.Points</strong></td>
+		<tr class="@(row.Position == 1 && row.MatchesPlayed > 0 ? "leader" : null)">
+			<td><span class="pos">@row.Position</span></td>
+			<td class="team">@row.TeamName</td>
+			<td>@row.MatchesPlayed</td>
+			<td>@row.MatchesWon</td>
+			<td>@row.MatchesDrawn</td>
+			<td>@row.MatchesLost</td>
+			<td>@row.LegsWon</td>
+			<td>@row.LegsLost</td>
+			<td class="pts">@row.Points</td>
 		</tr>
 	}
 	</tbody>

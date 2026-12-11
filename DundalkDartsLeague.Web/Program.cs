@@ -14,6 +14,11 @@ var apiBaseUrl = builder.Configuration["ApiBaseUrl"]
 builder.Services.AddHttpClient<LeagueApiClient>(client =>
 client.BaseAddress = new Uri(apiBaseUrl));
 
+builder.Services.AddScoped<UserSession>();
+
+builder.Services.AddHttpClient<LeagueApiClient>(client =>
+client.BaseAddress = new Uri(apiBaseUrl));
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
