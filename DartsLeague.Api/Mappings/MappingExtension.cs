@@ -122,7 +122,7 @@ namespace DundalkDartsLeague.Api.Mappings
 			dto.AwayCaptainSigned = f.AwayConfirmed is not null;
 			dto.Games = f.Games
 				.OrderBy(g => g.GameNumber)
-				.Select(g => g.FixDTO())
+				.Select(g => g.GameDTO())
 				.ToList();
 			return dto;
 		}

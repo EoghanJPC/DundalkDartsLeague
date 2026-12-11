@@ -4,6 +4,7 @@ namespace DundalkDartsLeague.Api.Models
 {
 	public class Divisions
 	{
+		[Key]
 		public int DivisionId { get; set; }
 
 		[MaxLength(50)]
