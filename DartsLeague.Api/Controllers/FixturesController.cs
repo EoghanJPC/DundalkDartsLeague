@@ -80,7 +80,7 @@ namespace DundalkDartsLeague.Api.Controllers
 		public async Task<ActionResult<FixtureDetailsDto>> SetManOfMatch(int id,
 		MotmDto dto)
 		{
-			return FromResult(await _fixtures.SetManOfTheMatchAsync(id, dto,mCurrentTeamId, IsAdmin));
+			return FromResult(await _fixtures.SetManOfTheMatchAsync(id, dto, CurrentTeamId, IsAdmin));
 		}
 	}
 }
