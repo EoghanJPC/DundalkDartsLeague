@@ -1,4 +1,5 @@
-﻿using DundalkDartsLeague.Api.Models;
+﻿using DartsLeague.Api.Repositories;
+using DundalkDartsLeague.Api.Models;
 using DundalkDartsLeague.Api.Repositories;
 using DundalkDartsLeague.Shared.Dtos;
 
@@ -8,11 +9,13 @@ namespace DundalkDartsLeague.Api.Services
 	{
 		private readonly IRepository<Divisions> _divisions;
 		private readonly ITeamRepository _teams;
-		public LeagueTableService(IRepository<Divisions> divisions,
-		ITeamRepository teams)
+		private readonly IFixtureRepository _fixtures;
+
+		public LeagueTableService(IRepository<Divisions> divisions, ITeamRepository teams, IFixtureRepository fixtures)
 		{
 			_divisions = divisions;
 			_teams = teams;
+			_fixtures = fixtures;
 		}
 		public async Task<Result<List<LeagueTableDto>>> GetLeagueTableAsync(
 		int divisionId)
@@ -23,16 +26,10 @@ namespace DundalkDartsLeague.Api.Services
 				return Result<List<LeagueTableDto>>.NotFound($"Division {divisionId} was not found.");
 			}
 			var teams = await _teams.GetByDivisionIdAsync(divisionId);
-			
-			var rows = teams
-			.Select((team, index) => new LeagueTableDto
-			{
-				Position = index + 1,
-				TeamId = team.TeamId,
-				TeamName = team.TeamName
-			})
-			.ToList();
-			return Result<List<LeagueTableDto>>.Alright(rows);
+
+			var fixtures = await _fixtures.GetCompletedLeagueFixturesAsync(divisionId);
+			var table = LeagueTableCalculator.Build(teams, fixtures, division.PointsForWin, division.PointsForDraw);
+			return Result<List<LeagueTableDto>>.Alright(table);
 		}
 
 	}

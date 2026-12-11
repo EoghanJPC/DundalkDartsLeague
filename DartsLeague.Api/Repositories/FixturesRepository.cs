@@ -50,5 +50,15 @@ namespace DundalkDartsLeague.Api.Repositories
 			}
 			return await query.OrderBy(f => f.FixtureDate).ToListAsync();
 		}
+
+		public async Task<List<Fixture>> GetCompletedLeagueFixturesAsync(int divisionId)
+		{
+			return await _dbSet
+				.Include(f => f.Games)
+				.Where(f => f.status == Fixtures.Completed
+					&& f.Competition.Type == Shared.Enums.Competitions.League
+					&& f.Competition.DivisionId == divisionId)
+				.ToListAsync();
+		}
 	}
 }
