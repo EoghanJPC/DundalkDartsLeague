@@ -1,29 +1,85 @@
-﻿using DundalkDartsLeague.Shared.Dtos;
+﻿using System.Net.Http.Headers;
+using System.Text.Json;
+using DundalkDartsLeague.Shared.Dtos;
 
 namespace DundalkDartsLeague.Web.Services
 {
 	public class LeagueApiClient
 	{
 		private readonly HttpClient _http;
-		public LeagueApiClient(HttpClient http)
+		private readonly UserSession _session;
+
+		public LeagueApiClient(HttpClient http, UserSession session)
 		{
 			_http = http;
+			_session = session;
 		}
-		public async Task<List<LeagueDivisionsDto>> GetDivisionsAsync()
+
+		public async Task<List<LeagueDivisionsDto>> GetDivisionsAsync() =>
+			await _http.GetFromJsonAsync<List<LeagueDivisionsDto>>("api/divisions") ?? new();
+
+		public async Task<List<LeagueTableDto>> GetLeagueTableAsync(int divisionId) =>
+			await _http.GetFromJsonAsync<List<LeagueTableDto>>($"api/divisions/{divisionId}/table") ?? new();
+
+		public async Task<List<CompetitionDto>> GetCompetitionsAsync() =>
+			await _http.GetFromJsonAsync<List<CompetitionDto>>("api/competitions") ?? new();
+
+		public async Task<List<FixtureDto>> GetAllFixturesAsync() =>
+			await _http.GetFromJsonAsync<List<FixtureDto>>("api/fixtures") ?? new();
+
+		public async Task<FixtureDetailsDto?> GetFixtureAsync(int fixtureId) =>
+			await _http.GetFromJsonAsync<FixtureDetailsDto>($"api/fixtures/{fixtureId}");
+
+		public async Task<List<PlayerDto>> GetPlayersAsync(int teamId) =>
+			await _http.GetFromJsonAsync<List<PlayerDto>>($"api/players?teamId={teamId}") ?? new();
+
+		public async Task<string?> LoginAsync(LoginDto login)
 		{
-			return await _http.GetFromJsonAsync<List<LeagueDivisionsDto>>("api/divisions") ?? new List<LeagueDivisionsDto>();
+			var response = await _http.PostAsJsonAsync("api/auth/login", login);
+			if (!response.IsSuccessStatusCode)
+			{
+				return "Wrong email or password.";
+			}
+			var auth = await response.Content.ReadFromJsonAsync<AuthResponseDto>();
+			_session.SignIn(auth!);
+			return null;
 		}
-		public async Task<List<LeagueTableDto>> GetLeagueTableAsync(int divisionId)
+
+		public Task<string?> SubmitResultAsync(int fixtureId, SubmitResultDto result) =>
+			SendAsync(HttpMethod.Post, $"api/fixtures/{fixtureId}/result", result);
+
+		public Task<string?> ConfirmResultAsync(int fixtureId) =>
+			SendAsync(HttpMethod.Post, $"api/fixtures/{fixtureId}/confirm", null);
+
+		private async Task<string?> SendAsync(HttpMethod method, string url, object? body)
 		{
-			return await _http.GetFromJsonAsync<List<LeagueTableDto>>($"api/divisions/{divisionId}/table") ?? new List<LeagueTableDto>();
+			using var request = new HttpRequestMessage(method, url);
+			if (body is not null)
+			{
+				request.Content = JsonContent.Create(body);
+			}
+			request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _session.Token);
+
+			var response = await _http.SendAsync(request);
+			if (response.IsSuccessStatusCode)
+			{
+				return null;
+			}
+
+			try
+			{
+				var problem = await response.Content.ReadFromJsonAsync<ApiError>();
+				if (!string.IsNullOrEmpty(problem?.Error))
+				{
+					return problem.Error;
+				}
+			}
+			catch (JsonException)
+			{
+			}
+			return $"The API refused that ({(int)response.StatusCode}). Are you a captain in this match?";
 		}
-		public async Task<List<FixtureDto>> GetUpcomingFixturesAsync()
-		{
-			return await _http.GetFromJsonAsync<List<FixtureDto>>("api/fixtures/upcoming") ?? new List<FixtureDto>();
-		}
-		public async Task<List<CompetitionDto>> GetCompetitionsAsync()
-		{
-			return await _http.GetFromJsonAsync<List<CompetitionDto>>("api/competitions") ?? new List<CompetitionDto>();
-		}
+
+		private record ApiError(string? Error);
 	}
 }

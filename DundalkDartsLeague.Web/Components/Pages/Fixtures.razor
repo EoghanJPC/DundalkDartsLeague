@@ -1,63 +1,78 @@
 ﻿@page "/fixtures"
 @inject LeagueApiClient Api
 
-<PageTitle>Upcoming fixtures</PageTitle>
-<h1>Upcoming fixtures</h1>
+<PageTitle>Fixtures and results</PageTitle>
 
 @if (errorMessage is not null)
 {
-	<p class="text-danger">@errorMessage</p>
+    <p class="text-danger">@errorMessage</p>
 }
 else if (fixtures is null)
 {
-	<p>Loading...</p>
-}
-else if (fixtures.Count == 0)
-{
-	<p>No fixtures coming up.</p>
+    <p>Loading...</p>
 }
 else
 {
-<table class="table">
-	<thead>
-		<tr>
-			<th>Date</th>
-			<th>Competition</th>
-			<th>Home</th>
-			<th></th>
-			<th>Away</th>
-			<th>Venue</th>
-		</tr>
-	</thead>
-<tbody>
+    <h1>Upcoming fixtures</h1>
+    <table class="table">
+        <thead><tr><th>Date</th><th>Home</th><th></th><th>Away</th><th>Venue</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var f in Upcoming)
+            {
+                <tr>
+                    <td>@f.MatchDay.ToString("ddd d MMM, HH:mm")</td>
+                    <td>@f.HomeTeamName</td>
+                    <td>@(f.HomeScore + f.AwayScore > 0 ? $"{f.HomeScore} - {f.AwayScore} (live)" : "v")</td>
+                    <td>@f.AwayTeamName</td>
+                    <td>@f.VenueName</td>
+                    <td><a href="fixtures/@f.FixtureId">Details</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
 
-@foreach (var fixture in fixtures)
-{
-	<tr>
-		<td>@fixture.MatchDay.ToString("ddd d MMM, HH:mm")</td>
-		<td>@fixture.CompetitionName</td>
-		<td>@fixture.HomeTeamName</td>
-		<td>v</td>
-		<td>@fixture.AwayTeamName</td>
-		<td>@fixture.VenueName</td>
-	</tr>
-}
-</tbody>
-</table>
+    <h1>Results</h1>
+    <table class="table">
+        <thead><tr><th>Date</th><th>Home</th><th>Score</th><th>Away</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var f in Results)
+            {
+                <tr>
+                    <td>@f.MatchDay.ToString("ddd d MMM")</td>
+                    <td>@f.HomeTeamName</td>
+                    <td><strong>@f.HomeScore - @f.AwayScore</strong></td>
+                    <td>@f.AwayTeamName</td>
+                    <td><a href="fixtures/@f.FixtureId">Details</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
 }
 
 @code {
-private List<FixtureDto>? fixtures;
-private string? errorMessage;
-protected override async Task OnInitializedAsync()
-{
-	try
-	{
-		fixtures = await Api.GetUpcomingFixturesAsync();
-	}
-	catch (HttpRequestException)
-	{
-		errorMessage = "Couldn't reach the API. Is DartsLeague.Api running?";
-	}
-}
+    private List<FixtureDto>? fixtures;
+    private string? errorMessage;
+
+    private IEnumerable<FixtureDto> Upcoming =>
+        fixtures!.Where(f => !HasResult(f) && f.MatchDay >= DateTime.Today);
+
+    private IEnumerable<FixtureDto> Results =>
+        fixtures!.Where(HasResult).OrderByDescending(f => f.MatchDay);
+
+    
+    private static bool HasResult(FixtureDto f) =>
+        f.status == DundalkDartsLeague.Shared.Enums.Fixtures.Completed ||
+        f.status == DundalkDartsLeague.Shared.Enums.Fixtures.ToBeConfirmed;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            fixtures = await Api.GetAllFixturesAsync();
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Couldn't reach the API. Is DartsLeague.Api running?";
+        }
+    }
 }

@@ -1,0 +1,60 @@
+﻿@page "/fixtures/{FixtureId:int}"
+@inject LeagueApiClient Api
+@inject UserSession Session
+
+@if (fixture is null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <h1>@fixture.HomeTeamName @fixture.HomeScore - @fixture.AwayScore @fixture.AwayTeamName</h1>
+    <p>@fixture.CompetitionName · @fixture.MatchDay.ToString("dddd d MMMM, HH:mm") · @fixture.VenueName · <strong>@fixture.status</strong></p>
+
+    @if (error is not null)
+    {
+        <p class="text-danger">@error</p>
+    }
+
+    <table class="table">
+        <thead><tr><th>#</th><th>@fixture.HomeTeamName</th><th>Legs</th><th>@fixture.AwayTeamName</th></tr></thead>
+        <tbody>
+            @foreach (var game in fixture.Games.OrderBy(x => x.GameNumber))
+            {
+                <tr>
+                    <td>@game.GameNumber</td>
+                    <td>@game.HomePlayerName</td>
+                    <td>@game.HomeLegs - @game.AwayLegs</td>
+                    <td>@game.AwayPlayerName</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <p>Home captain signed: @(fixture.HomeCaptainSigned ? "Yes" : "No") · Away captain signed: @(fixture.AwayCaptainSigned ? "Yes" : "No")</p>
+
+    @if (Session.IsLoggedIn)
+    {
+        <a class="btn btn-success" href="fixtures/@fixture.FixtureId/scores">Enter or update scores</a>
+        <button class="btn btn-warning" @onclick="Confirm">Sign and confirm result</button>
+    }
+}
+
+@code {
+    [Parameter]
+    public int FixtureId { get; set; }
+
+    private FixtureDetailsDto? fixture;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        fixture = await Api.GetFixtureAsync(FixtureId);
+    }
+
+    private async Task Confirm()
+    {
+        error = await Api.ConfirmResultAsync(FixtureId);
+        fixture = await Api.GetFixtureAsync(FixtureId);   
+    }
+}
