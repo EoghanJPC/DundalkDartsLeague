@@ -23,6 +23,13 @@ namespace DundalkDartsLeague.Api.Data
 				}
 			}
 
+			if (await db.Divisions.AnyAsync())
+			{
+				await CreateCaptainAsync(db, userManager, config, "SeedCaptain1");
+				await CreateCaptainAsync(db, userManager, config, "SeedCaptain2");
+				return;
+			}
+
 			await CreateAdminAsync(userManager, config);
 
 			if (await db.Divisions.AnyAsync())
@@ -125,6 +132,9 @@ namespace DundalkDartsLeague.Api.Data
 			db.Competitions.AddRange(competitions);
 			db.Fixtures.AddRange(fixtures);
 			await db.SaveChangesAsync();
+
+			await CreateCaptainAsync(db, userManager, config, "SeedCaptain1");
+			await CreateCaptainAsync(db, userManager, config, "SeedCaptain2");
 		}
 
 		private static async Task CreateAdminAsync(UserManager<User> userManager, IConfiguration config)
@@ -154,6 +164,50 @@ namespace DundalkDartsLeague.Api.Data
 			if (result.Succeeded)
 			{
 				await userManager.AddToRoleAsync(admin, Roles.LeagueAdmin);
+			}
+		}
+
+		private static async Task CreateCaptainAsync(LeagueDb db, UserManager<User> userManager,
+			IConfiguration config, string section)
+		{
+			var email = config[$"{section}:Email"];
+			var password = config[$"{section}:Password"];
+			var teamName = config[$"{section}:Team"];
+
+			if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password) ||
+				string.IsNullOrWhiteSpace(teamName))
+			{
+				return;
+			}
+
+			if (await userManager.FindByEmailAsync(email) is not null)
+			{
+				return;  
+			}
+
+		
+			var player = await db.Players
+				.Where(p => p.Team.TeamName == teamName)
+				.OrderBy(p => p.PlayerId)
+				.FirstOrDefaultAsync();
+
+			if (player is null)
+			{
+				return;   
+			}
+
+			var captain = new User
+			{
+				UserName = email,
+				Email = email,
+				EmailConfirmed = true,
+				PlayerId = player.PlayerId
+			};
+
+			var result = await userManager.CreateAsync(captain, password);
+			if (result.Succeeded)
+			{
+				await userManager.AddToRoleAsync(captain, Roles.TeamCaptain);
 			}
 		}
 
