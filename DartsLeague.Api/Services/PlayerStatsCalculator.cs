@@ -38,6 +38,7 @@ namespace DundalkDartsLeague.Api.Services
 				{
 					PlayerId = player.PlayerId,
 					PlayerName = player.FullName,
+					TeamId = player.TeamId,
 					TeamName = teamName
 				};
 

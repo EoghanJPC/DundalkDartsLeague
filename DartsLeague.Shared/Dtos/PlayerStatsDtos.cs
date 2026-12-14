@@ -5,6 +5,7 @@ namespace DundalkDartsLeague.Shared.Dtos
 	{
 		public int PlayerId { get; set; }
 		public string PlayerName { get; set; } = string.Empty;
+		public int TeamId { get; set; }
 		public string TeamName { get; set; } = string.Empty;
 		public int GamesPlayed { get; set; }
 		public int GamesWon { get; set; }
