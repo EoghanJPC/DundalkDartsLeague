@@ -33,6 +33,9 @@ namespace DundalkDartsLeague.Web.Services
 		public async Task<List<PlayerDto>> GetPlayersAsync(int teamId) =>
 			await _http.GetFromJsonAsync<List<PlayerDto>>($"api/players?teamId={teamId}") ?? new();
 
+		public async Task<List<PlayerStatsDto>> GetPlayerStatsAsync(int divisionId) =>
+			await _http.GetFromJsonAsync<List<PlayerStatsDto>>($"api/divisions/{divisionId}/player-stats") ?? new();
+
 		public async Task<string?> LoginAsync(LoginDto login)
 		{
 			var response = await _http.PostAsJsonAsync("api/auth/login", login);
