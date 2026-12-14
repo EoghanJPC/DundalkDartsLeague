@@ -54,6 +54,11 @@ namespace DundalkDartsLeague.Api.Repositories
 		public async Task<List<Fixture>> GetCompletedLeagueFixturesAsync(int divisionId)
 		{
 			return await _dbSet
+				.Include(f => f.HomeTeam)
+				.Include(f => f.AwayTeam)
+				.Include(f => f.Games).ThenInclude(g => g.HomePlayer)
+				.Include(f => f.Games).ThenInclude(g => g.AwayPlayer)
+				.Where(f => f.status == Fixtures.Completed)
 				.Include(f => f.Games)
 				.Where(f => f.status == Fixtures.Completed
 					&& f.Competition.Type == Shared.Enums.Competitions.League
