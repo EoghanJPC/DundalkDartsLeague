@@ -30,6 +30,16 @@ namespace DundalkDartsLeague.Web.Services
 		public async Task<FixtureDetailsDto?> GetFixtureAsync(int fixtureId) =>
 			await _http.GetFromJsonAsync<FixtureDetailsDto>($"api/fixtures/{fixtureId}");
 
+		public async Task<TeamDto?> GetTeamAsync(int teamId)
+		{
+			var response = await _http.GetAsync($"api/teams/{teamId}");
+			if (!response.IsSuccessStatusCode)
+			{
+				return null;
+			}
+			return await response.Content.ReadFromJsonAsync<TeamDto>();
+		}
+
 		public async Task<List<PlayerDto>> GetPlayersAsync(int teamId) =>
 			await _http.GetFromJsonAsync<List<PlayerDto>>($"api/players?teamId={teamId}") ?? new();
 

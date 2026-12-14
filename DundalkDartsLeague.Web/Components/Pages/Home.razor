@@ -34,7 +34,7 @@
 	{
 		<tr class="@(row.Position == 1 && row.MatchesPlayed > 0 ? "leader" : null)">
 			<td><span class="pos">@row.Position</span></td>
-			<td class="team">@row.TeamName</td>
+			<td class="team"><a href="teams/@row.TeamId">@row.TeamName</a></td>
 			<td>@row.MatchesPlayed</td>
 			<td>@row.MatchesWon</td>
 			<td>@row.MatchesDrawn</td>

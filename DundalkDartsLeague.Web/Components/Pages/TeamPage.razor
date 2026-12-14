@@ -1,0 +1,161 @@
+﻿@page "/teams/{TeamId:int}"
+@inject LeagueApiClient Api
+
+<PageTitle>@(team?.TeamName ?? "Team")</PageTitle>
+
+@if (errorMessage is not null)
+{
+    <p class="text-danger">@errorMessage</p>
+}
+else if (team is null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <div class="match-hero">
+        <h1>@team.TeamName</h1>
+        <p>@team.DivName · Home venue: @team.VenueName</p>
+    </div>
+
+    <h2>Squad</h2>
+    <table class="table league-table">
+        <thead>
+            <tr>
+                <th>Rank</th>
+                <th class="team">Player</th>
+                <th title="Games played">P</th>
+                <th title="Games won">W</th>
+                <th title="Games lost">L</th>
+                <th>Win %</th>
+                <th title="Leg difference">+/-</th>
+                <th title="Man of the match">MOTM</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < squad.Count; i++)
+            {
+                var (player, stats) = squad[i];
+                int rank = i + 1;
+                <tr class="@(rank <= 3 && stats is not null ? $"rank-{rank}" : null)">
+                    <td><span class="pos">@rank</span></td>
+                    <td class="team">@player.FullName</td>
+                    <td>@(stats?.GamesPlayed ?? 0)</td>
+                    <td>@(stats?.GamesWon ?? 0)</td>
+                    <td>@(stats?.GamesLost ?? 0)</td>
+                    <td><strong>@(stats?.WinPercentage ?? 0)%</strong></td>
+                    <td>@(stats?.LegDifference ?? 0)</td>
+                    <td>@(stats?.ManOfTheMatch ?? 0)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h2>Upcoming fixtures</h2>
+    @if (upcoming.Count == 0)
+    {
+        <p class="subtitle">No fixtures left to play.</p>
+    }
+    else
+    {
+        <div class="night">
+            @foreach (var f in upcoming)
+            {
+                <a class="match-row" href="fixtures/@f.FixtureId">
+                    <span class="home">@f.HomeTeamName</span>
+                    <span class="vs">v</span>
+                    <span class="away">@f.AwayTeamName</span>
+                    <span class="venue">@f.MatchDay.ToString("ddd d MMM, HH:mm")</span>
+                </a>
+            }
+        </div>
+    }
+
+    <h2>Results</h2>
+    @if (results.Count == 0)
+    {
+        <p class="subtitle">No results yet.</p>
+    }
+    else
+    {
+        <div class="night">
+            @foreach (var f in results)
+            {
+                <a class="match-row" href="fixtures/@f.FixtureId">
+                    <span class="home">@f.HomeTeamName</span>
+                    <span class="score">@f.HomeScore - @f.AwayScore</span>
+                    <span class="away">@f.AwayTeamName</span>
+                    <span class="venue">
+                        @f.MatchDay.ToString("ddd d MMM")
+                        <span class="outcome @Outcome(f)">@Outcome(f)</span>
+                    </span>
+                </a>
+            }
+        </div>
+    }
+}
+
+@code {
+    [Parameter]
+    public int TeamId { get; set; }
+
+    private TeamDto? team;
+    private List<(PlayerDto Player, PlayerStatsDto? Stats)> squad = new();
+    private List<FixtureDto> upcoming = new();
+    private List<FixtureDto> results = new();
+    private string? errorMessage;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        errorMessage = null;
+        try
+        {
+            team = await Api.GetTeamAsync(TeamId);
+            if (team is null)
+            {
+                errorMessage = "That team doesn't exist.";
+                return;
+            }
+
+            var players = await Api.GetPlayersAsync(TeamId);
+            var stats = await Api.GetPlayerStatsAsync(team.DivId);
+
+            squad = players
+                .Select(p => (Player: p, Stats: stats.FirstOrDefault(s => s.PlayerId == p.PlayerId)))
+                .OrderByDescending(x => x.Stats?.GamesWon ?? -1)
+                .ThenByDescending(x => x.Stats?.WinPercentage ?? 0)
+                .ThenByDescending(x => x.Stats?.LegDifference ?? 0)
+                .ThenBy(x => x.Player.LastName)
+                .ToList();
+
+            var all = await Api.GetAllFixturesAsync();
+            var ours = all.Where(f => f.HomeTeamId == TeamId || f.AwayTeamId == TeamId).ToList();
+
+            upcoming = ours
+                .Where(f => !HasResult(f) && f.MatchDay >= DateTime.Today)
+                .OrderBy(f => f.MatchDay)
+                .Take(5)
+                .ToList();
+
+            results = ours
+                .Where(HasResult)
+                .OrderByDescending(f => f.MatchDay)
+                .ToList();
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Couldn't reach the API. Is DartsLeague.Api running?";
+        }
+    }
+
+    private static bool HasResult(FixtureDto f) =>
+        f.status == DundalkDartsLeague.Shared.Enums.Fixtures.Completed ||
+        f.status == DundalkDartsLeague.Shared.Enums.Fixtures.ToBeConfirmed;
+
+    private string Outcome(FixtureDto f)
+    {
+        int ours = f.HomeTeamId == TeamId ? f.HomeScore : f.AwayScore;
+        int theirs = f.HomeTeamId == TeamId ? f.AwayScore : f.HomeScore;
+        return ours > theirs ? "W" : ours < theirs ? "L" : "D";
+    }
+}

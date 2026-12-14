@@ -52,7 +52,7 @@ else
                     <tr class="@(rank <= 3 ? $"rank-{rank}" : null)">
                         <td><span class="pos">@rank</span></td>
                         <td class="team">@s.PlayerName</td>
-                        <td class="team subtitle">@s.TeamName</td>
+                        <td class="team subtitle"><a href="teams/@s.TeamId">@s.TeamName</a></td>
                         <td>@s.GamesPlayed</td>
                         <td>@s.GamesWon</td>
                         <td>@s.GamesLost</td>
