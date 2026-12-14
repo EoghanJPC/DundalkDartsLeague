@@ -32,5 +32,18 @@ namespace DundalkDartsLeague.Api.Services
 			return Result<List<LeagueTableDto>>.Alright(table);
 		}
 
+		public async Task<Result<List<PlayerStatsDto>>> GetPlayerStatsAsync(int divisionId)
+		{
+			var division = await _divisions.GetByIdAsync(divisionId);
+
+			if (division is null)
+			{
+				return Result<List<PlayerStatsDto>>.NotFound($"Division {divisionId} was not found.");
+			}
+
+			var fixtures = await _fixtures.GetCompletedLeagueFixturesAsync(divisionId);
+
+			return Result<List<PlayerStatsDto>>.Alright(PlayerStatsCalculator.Build(fixtures));
+		}
 	}
 }
