@@ -1,21 +1,41 @@
 ﻿@inherits LayoutComponentBase
 @inject LeagueApiClient Api
 @inject NavigationManager Nav
+@inject UserSession Session
+
 <div class="app-shell">
 	<header class="top-bar">
 		<a class="brand" href="">
 			<span>🎯</span>
 			<span>Dundalk &amp; District Darts League<small>Season 2026/27</small></span>
 		</a>
-		<div class="division-picker">
-			<label for="division">Division</label>
-			<select id="division" value="@SelectedDivisionId"
-					@onchange="OnDivisionChanged">
-				@foreach (var division in divisions)
+		<div class="header-tools">
+			<div class="division-picker">
+				<label for="division">Division</label>
+				<select id="division" value="@SelectedDivisionId" @onchange="OnDivisionChanged">
+					@foreach (var division in divisions)
+					{
+						<option value="@division.DivId">@division.DivName</option>
+					}
+				</select>
+			</div>
+
+			@if (Session.IsLoggedIn)
+			{
+				@if (Session.IsAdmin)
 				{
-					<option value="@division.DivId">@division.DivName</option>
+					<a class="header-btn gold" href="admin">League Management</a>
 				}
-			</select>
+				else if (Session.TeamId is not null)
+				{
+					<a class="header-btn gold" href="teams/@Session.TeamId">My Team</a>
+				}
+				<button class="header-btn" @onclick="LogOut">Log out</button>
+			}
+			else
+			{
+				<a class="header-btn gold" href="login">Log in</a>
+			}
 		</div>
 	</header>
 	<div class="body-row">
@@ -70,5 +90,10 @@ private List<LeagueDivisionsDto> divisions = new();
 		{
 			Nav.NavigateTo($"table/{divisionId}");
 		}
+	}
+	private void LogOut()
+	{
+		Session.SignOut();
+		Nav.NavigateTo("");
 	}
 }
