@@ -660,3 +660,74 @@ css
             display: none;
         }
 }
+.header-tools {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.header-btn {
+    padding: 0.4rem 0.9rem;
+    border: 2px solid rgba(255, 255, 255, 0.7);
+    border-radius: 8px;
+    background: transparent;
+    color: white;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+    .header-btn:hover {
+        background: rgba(255, 255, 255, 0.12);
+        color: white;
+    }
+
+    .header-btn.gold {
+        background: var(--gold);
+        border-color: var(--gold);
+        color: var(--ink);
+    }
+
+        .header-btn.gold:hover {
+            background: #ffd65c;
+            color: var(--ink);
+        }
+
+.league-table .team a {
+    color: var(--ink);
+    text-decoration: none;
+}
+
+    .league-table .team a:hover {
+        color: var(--green);
+        text-decoration: underline;
+    }
+
+.night .match-row:first-child {
+    border-top: 0;
+}
+
+.outcome {
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-left: 0.5rem;
+    border-radius: 50%;
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 800;
+}
+
+    .outcome.W {
+        background: var(--green);
+    }
+
+    .outcome.D {
+        background: var(--gold);
+        color: var(--ink);
+    }
+
+    .outcome.L {
+        background: var(--red);
+    }

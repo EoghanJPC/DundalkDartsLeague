@@ -31,7 +31,18 @@ else
         error = await Api.LoginAsync(login);
         if (error is null)
         {
-            Nav.NavigateTo("fixtures");
+            if (Session.IsAdmin)
+            {
+                Nav.NavigateTo("admin");
+            }
+            else if (Session.TeamId is int teamId)
+            {
+                Nav.NavigateTo($"teams/{teamId}");
+            }
+            else
+            {
+                Nav.NavigateTo("");
+            }
         }
     }
 }
