@@ -731,3 +731,70 @@ css
     .outcome.L {
         background: var(--red);
     }
+.alert-ok,
+.alert-bad {
+    margin-bottom: 1rem;
+    padding: 0.7rem 1rem;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.alert-ok {
+    background: var(--green-light);
+    border: 1px solid #b6dec4;
+    color: var(--green-dark);
+}
+
+.alert-bad {
+    background: #fbe3e7;
+    border: 1px solid #f2b8c1;
+    color: var(--red);
+}
+
+.admin-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.admin-form h3 {
+    margin-bottom: 0.75rem;
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+.admin-form label {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.league-table .row-actions {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.row-actions .tab {
+    padding: 0.25rem 0.7rem;
+    font-size: 0.85rem;
+}
+
+.tab.danger {
+    border-color: #f2b8c1;
+    color: var(--red);
+}
+
+    .tab.danger:hover {
+        background: var(--red);
+        color: white;
+    }
+
+.selected-row > * {
+    --bs-table-bg-state: var(--green-light);
+}
+
+@media (max-width: 900px) {
+    .admin-grid {
+        grid-template-columns: 1fr;
+    }
+}

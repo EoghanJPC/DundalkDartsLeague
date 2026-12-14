@@ -21,11 +21,17 @@ namespace DundalkDartsLeague.Web.Services
 		public async Task<List<LeagueTableDto>> GetLeagueTableAsync(int divisionId) =>
 			await _http.GetFromJsonAsync<List<LeagueTableDto>>($"api/divisions/{divisionId}/table") ?? new();
 
+		public async Task<List<TeamDto>> GetTeamsAsync(int divisionId) =>
+			await _http.GetFromJsonAsync<List<TeamDto>>($"api/teams?divisionId={divisionId}");
+
 		public async Task<List<CompetitionDto>> GetCompetitionsAsync() =>
 			await _http.GetFromJsonAsync<List<CompetitionDto>>("api/competitions") ?? new();
 
 		public async Task<List<FixtureDto>> GetAllFixturesAsync() =>
 			await _http.GetFromJsonAsync<List<FixtureDto>>("api/fixtures") ?? new();
+
+		public async Task<List<VenueDto>> GetVenuesAsync() =>
+			await _http.GetFromJsonAsync<List<VenueDto>>("api/venues") ?? new();
 
 		public async Task<FixtureDetailsDto?> GetFixtureAsync(int fixtureId) =>
 			await _http.GetFromJsonAsync<FixtureDetailsDto>($"api/fixtures/{fixtureId}");
@@ -58,6 +64,21 @@ namespace DundalkDartsLeague.Web.Services
 			return null;
 		}
 
+		public Task<string?> CreateTeamAsync(TeamSaveDto team) =>
+			SendAsync(HttpMethod.Post, "api/teams", team);
+
+		public Task<string?> UpdateTeamAsync(int teamId, TeamSaveDto team) =>
+			SendAsync(HttpMethod.Put, $"api/teams/{teamId}", team);
+
+		public Task<string?> DeleteTeamAsync(int teamId) =>
+			SendAsync(HttpMethod.Delete, $"api/teams/{teamId}", null);
+
+		public Task<string?> CreatePlayerAsync(PlayerSaveDto player) =>
+			SendAsync(HttpMethod.Post, "api/players", player);
+
+		public Task<string?> DeletePlayerAsync(int playerId) =>
+			SendAsync(HttpMethod.Delete, $"api/players/{playerId}", null);
+
 		public Task<string?> SubmitResultAsync(int fixtureId, SubmitResultDto result) =>
 			SendAsync(HttpMethod.Post, $"api/fixtures/{fixtureId}/result", result);
 
@@ -86,13 +107,16 @@ namespace DundalkDartsLeague.Web.Services
 				{
 					return problem.Error;
 				}
+				if (problem?.Errors is not null)
+				{
+					return string.Join(" ", problem.Errors.SelectMany(e => e.Value));
+				}
 			}
 			catch (JsonException)
 			{
 			}
 			return $"The API refused that ({(int)response.StatusCode}). Are you a captain in this match?";
 		}
-
-		private record ApiError(string? Error);
+		private record ApiError(string? Error, Dictionary<string, string[]>? Errors);
 	}
 }

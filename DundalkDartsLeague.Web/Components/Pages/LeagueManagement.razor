@@ -1,0 +1,261 @@
+﻿@page "/admin"
+@inject LeagueApiClient Api
+@inject UserSession Session
+
+<PageTitle>League management</PageTitle>
+<h1>League management</h1>
+
+@if (!Session.IsAdmin)
+{
+    <p class="subtitle">Only the league admin can use this page. <a href="login">Log in</a> with the admin account.</p>
+}
+else
+{
+    @if (message is not null)
+    {
+        <div class="alert-ok">@message</div>
+    }
+    @if (error is not null)
+    {
+        <div class="alert-bad">@error</div>
+    }
+
+    <h2>Teams</h2>
+    <div class="tabs">
+        @foreach (var d in divisions)
+        {
+            <button class="tab @(d.DivId == divisionId ? "active" : null)" @onclick="() => ShowDivisionAsync(d.DivId)">@d.DivName</button>
+        }
+    </div>
+
+    <div class="admin-grid">
+        <table class="table league-table">
+            <thead>
+                <tr><th class="team">Team</th><th class="team">Venue</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var t in teams)
+                {
+                    <tr class="@(t.TeamId == squadTeam?.TeamId ? "selected-row" : null)">
+                        <td class="team">@t.TeamName</td>
+                        <td class="team subtitle">@t.VenueName</td>
+                        <td class="row-actions">
+                            <button class="tab" @onclick="() => ShowSquadAsync(t)">Players</button>
+                            <button class="tab" @onclick="() => StartEdit(t)">Edit</button>
+                            <button class="tab danger" @onclick="() => DeleteTeamAsync(t)">
+                                @(confirmDeleteId == t.TeamId ? "Click again to delete" : "Delete")
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="login-card admin-form">
+            <h3>@(editingTeamId is null ? "Add a team" : "Edit team")</h3>
+            <label>Team name</label>
+            <input class="form-control mb-2" @bind="teamForm.TeamName" />
+            <label>Division</label>
+            <select class="form-select mb-2" @bind="teamForm.DivId">
+                @foreach (var d in divisions)
+                {
+                    <option value="@d.DivId">@d.DivName</option>
+                }
+            </select>
+            <label>Home venue</label>
+            <select class="form-select mb-3" @bind="teamForm.VenueId">
+                <option value="0">Choose a venue...</option>
+                @foreach (var v in venues)
+                {
+                    <option value="@v.VenueId">@v.VenueName</option>
+                }
+            </select>
+            <button class="btn btn-success" @onclick="SaveTeamAsync">
+                @(editingTeamId is null ? "Add team" : "Save changes")
+            </button>
+            @if (editingTeamId is not null)
+            {
+                <button class="btn btn-secondary ms-2" @onclick="ResetTeamForm">Cancel</button>
+            }
+        </div>
+    </div>
+
+    @if (squadTeam is not null)
+    {
+        <h2>Players: @squadTeam.TeamName</h2>
+        <div class="admin-grid">
+            <table class="table league-table">
+                <thead>
+                    <tr><th class="team">Player</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in squad)
+                    {
+                        <tr>
+                            <td class="team">@p.FullName</td>
+                            <td class="row-actions">
+                                <button class="tab danger" @onclick="() => DeletePlayerAsync(p)">Remove</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <div class="login-card admin-form">
+                <h3>Add a player</h3>
+                <label>First name</label>
+                <input class="form-control mb-2" @bind="playerForm.FirstName" />
+                <label>Last name</label>
+                <input class="form-control mb-3" @bind="playerForm.LastName" />
+                <button class="btn btn-success" @onclick="AddPlayerAsync">Add player</button>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    private List<LeagueDivisionsDto> divisions = new();
+    private List<VenueDto> venues = new();
+    private List<TeamDto> teams = new();
+    private int divisionId;
+
+    private TeamSaveDto teamForm = new() { TeamName = "" };
+    private int? editingTeamId;      
+    private int? confirmDeleteId;    
+
+    private TeamDto? squadTeam;      
+    private List<PlayerDto> squad = new();
+    private PlayerSaveDto playerForm = new();
+
+    private string? message;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.IsAdmin)
+        {
+            return;
+        }
+
+        try
+        {
+            divisions = await Api.GetDivisionsAsync();
+            venues = await Api.GetVenuesAsync();
+            if (divisions.Count > 0)
+            {
+                await ShowDivisionAsync(divisions[0].DivId);
+            }
+        }
+        catch (HttpRequestException)
+        {
+            error = "Couldn't reach the API. Is DartsLeague.Api running?";
+        }
+    }
+
+
+    private async Task ShowDivisionAsync(int id)
+    {
+        divisionId = id;
+        teams = await Api.GetTeamsAsync(id);
+        squadTeam = null;
+        ResetTeamForm();
+    }
+
+    private void ResetTeamForm()
+    {
+        editingTeamId = null;
+        confirmDeleteId = null;
+        teamForm = new TeamSaveDto { TeamName = "", DivId = divisionId };
+    }
+
+    private void StartEdit(TeamDto team)
+    {
+        editingTeamId = team.TeamId;
+        teamForm = new TeamSaveDto { TeamName = team.TeamName, DivId = team.DivId, VenueId = team.VenueId };
+        message = null;
+        error = null;
+    }
+
+    private async Task SaveTeamAsync()
+    {
+        message = null;
+        error = null;
+
+        if (string.IsNullOrWhiteSpace(teamForm.TeamName) || teamForm.VenueId == 0)
+        {
+            error = "Give the team a name and a home venue.";
+            return;
+        }
+
+        error = editingTeamId is null
+            ? await Api.CreateTeamAsync(teamForm)
+            : await Api.UpdateTeamAsync(editingTeamId.Value, teamForm);
+
+        if (error is null)
+        {
+            message = $"Saved {teamForm.TeamName}.";
+            await ShowDivisionAsync(divisionId);   
+        }
+    }
+
+    private async Task DeleteTeamAsync(TeamDto team)
+    {
+        message = null;
+        error = null;
+
+        if (confirmDeleteId != team.TeamId)
+        {
+            confirmDeleteId = team.TeamId;
+            return;
+        }
+
+        confirmDeleteId = null;
+        error = await Api.DeleteTeamAsync(team.TeamId);
+        if (error is null)
+        {
+            message = $"Deleted {team.TeamName}.";
+            await ShowDivisionAsync(divisionId);
+        }
+    }
+
+
+    private async Task ShowSquadAsync(TeamDto team)
+    {
+        squadTeam = team;
+        squad = await Api.GetPlayersAsync(team.TeamId);
+        playerForm = new PlayerSaveDto { TeamId = team.TeamId };
+    }
+
+    private async Task AddPlayerAsync()
+    {
+        message = null;
+        error = null;
+
+        if (string.IsNullOrWhiteSpace(playerForm.FirstName) || string.IsNullOrWhiteSpace(playerForm.LastName))
+        {
+            error = "Enter the player's first and last name.";
+            return;
+        }
+
+        var name = $"{playerForm.FirstName} {playerForm.LastName}";
+        error = await Api.CreatePlayerAsync(playerForm);
+        if (error is null)
+        {
+            message = $"Added {name} to {squadTeam!.TeamName}.";
+            await ShowSquadAsync(squadTeam);
+        }
+    }
+
+    private async Task DeletePlayerAsync(PlayerDto player)
+    {
+        message = null;
+        error = null;
+
+        error = await Api.DeletePlayerAsync(player.PlayerId);
+        if (error is null)
+        {
+            message = $"Removed {player.FullName}.";
+            await ShowSquadAsync(squadTeam!);
+        }
+    }
+}
