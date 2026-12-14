@@ -22,6 +22,12 @@ namespace DundalkDartsLeague.Api.Data
 					await roleManager.CreateAsync(new IdentityRole(role));
 				}
 			}
+			await CreateAdminAsync(userManager, config);
+
+			if (await db.Divisions.AnyAsync())
+			{
+				return;
+			}
 
 			if (await db.Divisions.AnyAsync())
 			{
@@ -30,12 +36,7 @@ namespace DundalkDartsLeague.Api.Data
 				return;
 			}
 
-			await CreateAdminAsync(userManager, config);
-
-			if (await db.Divisions.AnyAsync())
-			{
-				return;
-			}
+			
 
 			var season = new Season { SeasonName = "2026 / 2027", IsCurrent = true };
 
@@ -138,33 +139,50 @@ namespace DundalkDartsLeague.Api.Data
 		}
 
 		private static async Task CreateAdminAsync(UserManager<User> userManager, IConfiguration config)
-			{
+		{
 			var email = config["SeedAdmin:Email"];
 			var password = config["SeedAdmin:Password"];
 
-			if (string.IsNullOrWhiteSpace(email) ||string.IsNullOrWhiteSpace(password))
+			if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
 			{
-				return; 
+				Console.WriteLine("SeedAdmin:Email or SeedAdmin:Password is missing from User Secrets, so no admin was made.");
+				return;
 			}
 
-			if (await userManager.FindByEmailAsync(email) is not null)
+			var admin = await userManager.FindByEmailAsync(email);
+
+			if (admin is null)
 			{
-				return; 
+				admin = new User { UserName = email, Email = email, EmailConfirmed = true };
+				var created = await userManager.CreateAsync(admin, password);
+				if (!created.Succeeded)
+				{
+					Console.WriteLine("Couldn't create the admin: " +
+						string.Join(" ", created.Errors.Select(e => e.Description)));
+					return;
+				}
+			}
+			else
+			{
+				await userManager.RemovePasswordAsync(admin);
+				var reset = await userManager.AddPasswordAsync(admin, password);
+				if (!reset.Succeeded)
+				{
+					Console.WriteLine("Couldn't reset the admin password: " +
+						string.Join(" ", reset.Errors.Select(e => e.Description)));
+				}
+			}
+			if (!await userManager.CheckPasswordAsync(admin, password))
+			{
+				throw new InvalidOperationException("The admin exists but the password still doesn't match.");
 			}
 
-			var admin = new User
-			{
-				UserName = email,
-				Email = email,
-				EmailConfirmed = true
-			};
-
-			var result = await userManager.CreateAsync(admin, password);
-
-			if (result.Succeeded)
+			if (!await userManager.IsInRoleAsync(admin, Roles.LeagueAdmin))
 			{
 				await userManager.AddToRoleAsync(admin, Roles.LeagueAdmin);
 			}
+
+			Console.WriteLine($"Admin account ready: {email}");
 		}
 
 		private static async Task CreateCaptainAsync(LeagueDb db, UserManager<User> userManager,
@@ -208,6 +226,20 @@ namespace DundalkDartsLeague.Api.Data
 			if (result.Succeeded)
 			{
 				await userManager.AddToRoleAsync(captain, Roles.TeamCaptain);
+				await MakeAdminAsync(userManager, config["SeedCaptain1:Email"]);
+			}
+		}
+		private static async Task MakeAdminAsync(UserManager<User> userManager, string? email)
+		{
+			if (string.IsNullOrWhiteSpace(email))
+			{
+				return;
+			}
+
+			var user = await userManager.FindByEmailAsync(email);
+			if (user is not null && !await userManager.IsInRoleAsync(user, Roles.LeagueAdmin))
+			{
+				await userManager.AddToRoleAsync(user, Roles.LeagueAdmin);
 			}
 		}
 
