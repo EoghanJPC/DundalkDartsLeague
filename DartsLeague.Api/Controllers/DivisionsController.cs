@@ -35,6 +35,12 @@ namespace DundalkDartsLeague.Api.Controllers
 			return FromResult(await _tables.GetLeagueTableAsync(id));
 		}
 
+		[HttpGet("{id:int}/player-stats")]
+		public async Task<ActionResult<List<PlayerStatsDto>>> GetPlayerStats(int id)
+		{
+			return FromResult(await _tables.GetPlayerStatsAsync(id));
+		}
+
 		[HttpPost]
 		[Authorize(Roles = Roles.LeagueAdmin)]
 		public async Task<ActionResult<LeagueDivisionsDto>> Create(DivisionSaveDto dto)
