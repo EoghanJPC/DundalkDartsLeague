@@ -65,5 +65,17 @@ namespace DundalkDartsLeague.Api.Repositories
 					&& f.Competition.DivisionId == divisionId)
 				.ToListAsync();
 		}
+
+		public async Task<bool> TeamHasFixturesAsync(int teamId)
+		{
+			return await _dbSet.AnyAsync(f => f.HomeTeamId == teamId || f.AwayTeamId == teamId);
+		}
+
+		public async Task<bool> PlayerIsInUseAsync(int playerId)
+		{
+			return await _context.Set<Game>().AnyAsync(g => g.HomePlayerId == playerId || g.AwayPlayerId == playerId)
+				|| await _dbSet.AnyAsync(f => f.HomeMotmId == playerId || f.AwayMotmId == playerId)
+				|| await _context.Users.AnyAsync(u => u.PlayerId == playerId);
+		}
 	}
 }
