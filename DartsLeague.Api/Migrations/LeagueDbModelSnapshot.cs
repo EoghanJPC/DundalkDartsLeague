@@ -38,9 +38,6 @@ namespace DundalkDartsLeague.Api.Migrations
                     b.Property<int?>("DivisionId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("DivisionsDivisionId")
-                        .HasColumnType("int");
-
                     b.Property<int>("SeasonId")
                         .HasColumnType("int");
 
@@ -51,7 +48,7 @@ namespace DundalkDartsLeague.Api.Migrations
 
                     b.HasKey("CompetitionId");
 
-                    b.HasIndex("DivisionsDivisionId");
+                    b.HasIndex("DivisionId");
 
                     b.HasIndex("SeasonId");
 
@@ -493,7 +490,7 @@ namespace DundalkDartsLeague.Api.Migrations
                 {
                     b.HasOne("DundalkDartsLeague.Api.Models.Divisions", "Divisions")
                         .WithMany()
-                        .HasForeignKey("DivisionsDivisionId");
+                        .HasForeignKey("DivisionId");
 
                     b.HasOne("DundalkDartsLeague.Api.Models.Season", "Season")
                         .WithMany("Competitions")

@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace DundalkDartsLeague.Api.Models
 {
@@ -16,6 +17,8 @@ namespace DundalkDartsLeague.Api.Models
 		public Season Season { get; set; } = null!;
 
 		public int? DivisionId { get; set; }
+		[ForeignKey(nameof(DivisionId))]
+
 		public Divisions? Divisions { get; set; }
 
 		public List<Fixture> Fixtures { get; set; } = new();

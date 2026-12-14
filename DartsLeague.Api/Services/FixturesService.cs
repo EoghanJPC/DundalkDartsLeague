@@ -199,6 +199,12 @@ namespace DundalkDartsLeague.Api.Services
 			}
 			else if (IsInFixture(fixture, callerTeamId))
 			{
+				bool alreadySigned = callerTeamId == fixture.HomeTeamId ? fixture.HomeConfirmed is not null : fixture.AwayConfirmed is not null;
+
+				if (alreadySigned)
+				{
+					return Invalid("You've already signed this result. The other captain needs to confirm it.");
+				}
 				SignForCaller(fixture, callerTeamId);
 			}
 			else
