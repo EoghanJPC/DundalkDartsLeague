@@ -1,8 +1,8 @@
-﻿using DundalkDartsLeague.Api.Mappings;
+﻿using DartsLeague.Api.Repositories;
+using DundalkDartsLeague.Api.Mappings;
 using DundalkDartsLeague.Api.Models;
 using DundalkDartsLeague.Api.Repositories;
 using DundalkDartsLeague.Shared.Dtos;
-using Mono.TextTemplating;
 
 namespace DundalkDartsLeague.Api.Services
 {
@@ -10,11 +10,12 @@ namespace DundalkDartsLeague.Api.Services
 	{
 		private readonly IPlayerRespository _players;
 		private readonly ITeamRepository _teams;
-		public PlayerService(IPlayerRespository players, ITeamRepository teams)
+		private readonly IFixtureRepository _fixtures;
+		public PlayerService(IPlayerRespository players, ITeamRepository teams, IFixtureRepository fixtures)
 		{
 			_players = players;
-
 			_teams = teams;
+			_fixtures = fixtures;
 		}
 		private static bool CanManage(int teamId, int? callerTeamId, bool isAdmin)
 		{
@@ -94,6 +95,10 @@ namespace DundalkDartsLeague.Api.Services
 			{
 				return Result<bool>.Forbidden(
 				"Captains can only remove players from their own team.");
+			}
+			if (await _fixtures.PlayerIsInUseAsync(id))
+			{
+				return Result<bool>.Invalid($"{player.FullName} has already played, won man of the match or is a captain's login, so they can't be removed.");
 			}
 			_players.Remove(player);
 			await _players.SaveChangesAsync();
