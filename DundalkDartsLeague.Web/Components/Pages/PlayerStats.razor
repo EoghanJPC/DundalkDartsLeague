@@ -1,0 +1,101 @@
+﻿@page "/player-stats"
+@inject LeagueApiClient Api
+
+<PageTitle>Player stats</PageTitle>
+<h1>Player stats</h1>
+<p class="subtitle">Singles games in confirmed league matches.</p>
+
+@if (errorMessage is not null)
+{
+    <p class="text-danger">@errorMessage</p>
+}
+else
+{
+    <div class="tabs">
+        @foreach (var d in divisions)
+        {
+            <button class="tab @(d.DivId == selectedId ? "active" : null)" @onclick="() => SelectAsync(d.DivId)">@d.DivName</button>
+        }
+    </div>
+
+    @if (stats is null)
+    {
+        <p>Loading...</p>
+    }
+    else if (stats.Count == 0)
+    {
+        <p class="subtitle">No confirmed results in this division yet.</p>
+    }
+    else
+    {
+        <table class="table league-table">
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th class="team">Player</th>
+                    <th class="team">Team</th>
+                    <th title="Games played">P</th>
+                    <th title="Games won">W</th>
+                    <th title="Games lost">L</th>
+                    <th>Win %</th>
+                    <th title="Legs won">LF</th>
+                    <th title="Legs lost">LA</th>
+                    <th title="Leg difference">+/-</th>
+                    <th title="Man of the match">MOTM</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (int i = 0; i < stats.Count; i++)
+                {
+                    var s = stats[i];
+                    int rank = i + 1;
+                    <tr class="@(rank <= 3 ? $"rank-{rank}" : null)">
+                        <td><span class="pos">@rank</span></td>
+                        <td class="team">@s.PlayerName</td>
+                        <td class="team subtitle">@s.TeamName</td>
+                        <td>@s.GamesPlayed</td>
+                        <td>@s.GamesWon</td>
+                        <td>@s.GamesLost</td>
+                        <td><strong>@s.WinPercentage%</strong></td>
+                        <td>@s.LegsWon</td>
+                        <td>@s.LegsLost</td>
+                        <td class="@(s.LegDifference > 0 ? "plus" : s.LegDifference < 0 ? "minus" : null)">
+                            @(s.LegDifference > 0 ? "+" : "")@s.LegDifference
+                        </td>
+                        <td>@s.ManOfTheMatch</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
+
+@code {
+    private List<LeagueDivisionsDto> divisions = new();
+    private List<PlayerStatsDto>? stats;
+    private int selectedId;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            divisions = await Api.GetDivisionsAsync();
+            if (divisions.Count > 0)
+            {
+                await SelectAsync(divisions[0].DivId);   
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Couldn't reach the API. Is DartsLeague.Api running?";
+        }
+    }
+
+    private async Task SelectAsync(int divisionId)
+    {
+        selectedId = divisionId;
+        stats = null;   
+        stats = await Api.GetPlayerStatsAsync(divisionId);
+    }
+}

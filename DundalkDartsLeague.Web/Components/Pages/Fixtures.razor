@@ -2,6 +2,7 @@
 @inject LeagueApiClient Api
 
 <PageTitle>Fixtures and results</PageTitle>
+<h1>Fixtures &amp; results</h1>
 
 @if (errorMessage is not null)
 {
@@ -13,62 +14,92 @@ else if (fixtures is null)
 }
 else
 {
-    <h1>Upcoming fixtures</h1>
-    <table class="table">
-        <thead><tr><th>Date</th><th>Home</th><th></th><th>Away</th><th>Venue</th><th></th></tr></thead>
-        <tbody>
-            @foreach (var f in Upcoming)
-            {
-                <tr>
-                    <td>@f.MatchDay.ToString("ddd d MMM, HH:mm")</td>
-                    <td>@f.HomeTeamName</td>
-                    <td>
-                        @if (f.HomeScore + f.AwayScore > 0)
-                        {
-                            <span class="score live">@f.HomeScore - @f.AwayScore</span>
-                        }
-                        else
-                        {
-                            <span class="vs">v</span>
-                        }
-                    </td>
-                    <td>@f.AwayTeamName</td>
-                    <td>@f.VenueName</td>
-                    <td><a href="fixtures/@f.FixtureId">Details</a></td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    <div class="tabs">
+        @foreach (var name in CompetitionNames)
+        {
+            <button class="tab @(name == selected ? "active" : null)" @onclick="() => ChooseCompetition(name)">@name</button>
+        }
+    </div>
 
-    <h1>Results</h1>
-    <table class="table">
-        <thead><tr><th>Date</th><th>Home</th><th>Score</th><th>Away</th><th></th></tr></thead>
-        <tbody>
-            @foreach (var f in Results)
+    <h2>Upcoming</h2>
+    @if (UpcomingNights.Count == 0)
+    {
+        <p class="subtitle">No fixtures left to play.</p>
+    }
+    @foreach (var night in UpcomingNights.Take(showAllUpcoming ? UpcomingNights.Count : 3))
+    {
+        <div class="night">
+            <div class="night-date">@night.Key.ToString("dddd d MMMM")</div>
+            @foreach (var f in night)
             {
-                <tr>
-                    <td>@f.MatchDay.ToString("ddd d MMM")</td>
-                    <td>@f.HomeTeamName</td>
-                    <td><strong>@f.HomeScore - @f.AwayScore</strong></td>
-                    <td>@f.AwayTeamName</td>
-                    <td><a href="fixtures/@f.FixtureId">Details</a></td>
-                </tr>
+                <a class="match-row" href="fixtures/@f.FixtureId">
+                    <span class="home">@f.HomeTeamName</span>
+                    @if (f.HomeScore + f.AwayScore > 0)
+                    {
+                        <span class="score live">@f.HomeScore - @f.AwayScore</span>
+                    }
+                    else
+                    {
+                        <span class="vs">@f.MatchDay.ToString("HH:mm")</span>
+                    }
+                    <span class="away">@f.AwayTeamName</span>
+                    <span class="venue">@f.VenueName</span>
+                </a>
             }
-        </tbody>
-    </table>
+        </div>
+    }
+    @if (!showAllUpcoming && UpcomingNights.Count > 3)
+    {
+        <button class="tab" @onclick="() => showAllUpcoming = true">Show all @UpcomingNights.Count weeks</button>
+    }
+
+    <h2>Results</h2>
+    @if (ResultNights.Count == 0)
+    {
+        <p class="subtitle">No results yet.</p>
+    }
+    @foreach (var night in ResultNights)
+    {
+        <div class="night">
+            <div class="night-date">@night.Key.ToString("dddd d MMMM")</div>
+            @foreach (var f in night)
+            {
+                <a class="match-row" href="fixtures/@f.FixtureId">
+                    <span class="home">@f.HomeTeamName</span>
+                    <span class="score">@f.HomeScore - @f.AwayScore</span>
+                    <span class="away">@f.AwayTeamName</span>
+                    <span class="venue">@f.VenueName</span>
+                </a>
+            }
+        </div>
+    }
 }
 
 @code {
     private List<FixtureDto>? fixtures;
+    private string? selected;   
+    private bool showAllUpcoming;
     private string? errorMessage;
 
-    private IEnumerable<FixtureDto> Upcoming =>
-        fixtures!.Where(f => !HasResult(f) && f.MatchDay >= DateTime.Today);
+    private List<string> CompetitionNames => fixtures!
+        .Select(f => f.CompetitionName)
+        .Distinct()
+        .OrderBy(name => name.StartsWith("Premier") ? 0 : name.StartsWith("Division") ? 1 : 2)
+        .ThenBy(name => name)
+        .ToList();
 
-    private IEnumerable<FixtureDto> Results =>
-        fixtures!.Where(HasResult).OrderByDescending(f => f.MatchDay);
+    private List<IGrouping<DateTime, FixtureDto>> UpcomingNights => fixtures!
+        .Where(f => f.CompetitionName == selected && !HasResult(f) && f.MatchDay >= DateTime.Today)
+        .OrderBy(f => f.MatchDay)
+        .GroupBy(f => f.MatchDay.Date)
+        .ToList();
 
-    
+    private List<IGrouping<DateTime, FixtureDto>> ResultNights => fixtures!
+        .Where(f => f.CompetitionName == selected && HasResult(f))
+        .OrderByDescending(f => f.MatchDay)
+        .GroupBy(f => f.MatchDay.Date)
+        .ToList();
+
     private static bool HasResult(FixtureDto f) =>
         f.status == DundalkDartsLeague.Shared.Enums.Fixtures.Completed ||
         f.status == DundalkDartsLeague.Shared.Enums.Fixtures.ToBeConfirmed;
@@ -78,10 +109,17 @@ else
         try
         {
             fixtures = await Api.GetAllFixturesAsync();
+            selected = CompetitionNames.FirstOrDefault();   
         }
         catch (HttpRequestException)
         {
             errorMessage = "Couldn't reach the API. Is DartsLeague.Api running?";
         }
+    }
+
+    private void ChooseCompetition(string name)
+    {
+        selected = name;
+        showAllUpcoming = false;
     }
 }

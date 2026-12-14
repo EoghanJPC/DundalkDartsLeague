@@ -1,52 +1,107 @@
 ﻿@page "/competitions"
 @inject LeagueApiClient Api
 
-
 <PageTitle>Competitions</PageTitle>
 <h1>Competitions</h1>
+<p class="subtitle">Everything being played in the 2026/27 season.</p>
+
 @if (errorMessage is not null)
 {
-	<p class="text-danger">@errorMessage</p>
+    <p class="text-danger">@errorMessage</p>
 }
 else if (competitions is null)
 {
-	<p>Loading...</p>
+    <p>Loading...</p>
 }
 else
 {
-	<div>
-		@foreach (var group in competitions.GroupBy(c => c.Type).OrderBy(g => g.Key))	
-		{
-			<h2>@group.Key</h2>
-			<ul>
-			@foreach (var competition in group)
-			{
-				<li>
-				@competition.CompetitionName
-				@if (competition.DivisionName is not null)
-				{
-					<span>(@competition.DivisionName)</span>
-				}
-				</li>
-			}
-			</ul>
-		}	
-	</div>
+    <div class="comp-grid">
+        @foreach (var c in competitions.OrderBy(x => x.Type).ThenBy(x => x.DivisionId ?? 0))
+        {
+            int total = fixtures.Count(f => f.CompetitionId == c.CompetitionId);
+            int played = fixtures.Count(f => f.CompetitionId == c.CompetitionId && IsFinished(f));
+            var leader = leaders.GetValueOrDefault(c.CompetitionId);
+
+            <div class="comp-card @c.Type.ToString().ToLower()">
+                <div class="comp-top">
+                    <span class="comp-icon">@Icon(c)</span>
+                    <span class="comp-tag">@c.Type</span>
+                </div>
+                <h3>@c.CompetitionName</h3>
+                <p class="subtitle">Season @c.SeasonName</p>
+
+                @if (total > 0)
+                {
+                    <div class="progress-line"><span style="width: @(played * 100 / total)%"></span></div>
+                    <p class="comp-stat">@played of @total matches played</p>
+                }
+                else
+                {
+                    <p class="comp-stat">Draw to be announced</p>
+                }
+
+                @if (leader is not null && leader.MatchesPlayed > 0)
+                {
+                    <div class="comp-leader">
+                        <span>🥇 @leader.TeamName</span>
+                        <strong>@leader.Points pts</strong>
+                    </div>
+                }
+
+                @if (c.DivisionId is not null)
+                {
+                    <a class="details-link" href="table/@c.DivisionId">View table</a>
+                }
+                else if (total > 0)
+                {
+                    <a class="details-link" href="fixtures">View fixtures</a>
+                }
+            </div>
+        }
+    </div>
 }
 
 @code {
-private List<CompetitionDto>? competitions;
-private string? errorMessage;
+    private List<CompetitionDto>? competitions;
+    private List<FixtureDto> fixtures = new();
+    private Dictionary<int, LeagueTableDto> leaders = new();
+    private string? errorMessage;
 
-protected override async Task OnInitializedAsync()
-{
-	try
-	{
-		competitions = await Api.GetCompetitionsAsync();
-	}
-	catch (HttpRequestException)
-	{
-		errorMessage = "Couldn't reach the API. Is DartsLeague.Api running?";
-	}
-}
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var list = await Api.GetCompetitionsAsync();
+            fixtures = await Api.GetAllFixturesAsync();
+
+            foreach (var c in list)
+            {
+                if (c.DivisionId is int divisionId)
+                {
+                    var table = await Api.GetLeagueTableAsync(divisionId);
+                    if (table.Count > 0)
+                    {
+                        leaders[c.CompetitionId] = table[0];
+                    }
+                }
+            }
+
+            competitions = list;   
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Couldn't reach the API. Is DartsLeague.Api running?";
+        }
+    }
+
+    private static bool IsFinished(FixtureDto f) =>
+        f.status == DundalkDartsLeague.Shared.Enums.Fixtures.Completed;
+
+    private static string Icon(CompetitionDto c) => c.Type.ToString() switch
+    {
+        "League" => "🏆",
+        "Cup" => "🏅",
+        "Singles" => "🎯",
+        _ => "👥"
+    };
 }
