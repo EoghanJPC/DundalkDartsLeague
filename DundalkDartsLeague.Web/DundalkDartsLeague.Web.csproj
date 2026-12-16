@@ -8,6 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Moq" Version="4.21.0" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\DartsLeague.Shared\DundalkDartsLeague.Shared.csproj" />
   </ItemGroup>
 
