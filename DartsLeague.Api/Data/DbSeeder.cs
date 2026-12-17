@@ -198,12 +198,17 @@ namespace DundalkDartsLeague.Api.Data
 				return;
 			}
 
-			if (await userManager.FindByEmailAsync(email) is not null)
+			var existing = await userManager.FindByEmailAsync(email);
+			if (existing is not null)
 			{
-				return;  
+				if (await userManager.IsInRoleAsync(existing, Roles.LeagueAdmin))
+				{
+					await userManager.RemoveFromRoleAsync(existing, Roles.LeagueAdmin);
+				}
+				return;
 			}
 
-		
+
 			var player = await db.Players
 				.Where(p => p.Team.TeamName == teamName)
 				.OrderBy(p => p.PlayerId)
@@ -226,22 +231,9 @@ namespace DundalkDartsLeague.Api.Data
 			if (result.Succeeded)
 			{
 				await userManager.AddToRoleAsync(captain, Roles.TeamCaptain);
-				await MakeAdminAsync(userManager, config["SeedCaptain1:Email"]);
 			}
 		}
-		private static async Task MakeAdminAsync(UserManager<User> userManager, string? email)
-		{
-			if (string.IsNullOrWhiteSpace(email))
-			{
-				return;
-			}
 
-			var user = await userManager.FindByEmailAsync(email);
-			if (user is not null && !await userManager.IsInRoleAsync(user, Roles.LeagueAdmin))
-			{
-				await userManager.AddToRoleAsync(user, Roles.LeagueAdmin);
-			}
-		}
 
 		private static Team NewTeam(string name, Divisions division, Venue venue)
 		{
